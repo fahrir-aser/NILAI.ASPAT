@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/jpeg" href="./logoaser.jpg" />
+  <title>Masuk Aplikasi Penilaian — As'adiyah Pattiro</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background: linear-gradient(160deg, #ccead8 0%, #b4dec6 55%, #c7e7d4 100%);
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .login-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 480px;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+    }
+    .login-hero {
+      position: relative;
+      background: #b7e4c7;
+      min-height: 100vh;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .login-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+    .login-panel {
+      background: linear-gradient(180deg, #cbe8d6 0%, #b2dcc3 55%, #c3e4d0 100%);
+      border-left: 1px solid #8fc7a6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 32px;
+      gap: 16px;
+      min-width: 0;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 416px;
+      background: #f9fdfb;
+      border-radius: 18px;
+      padding: 32px 26px 26px;
+      border: 1.5px solid #52b788;
+      box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.72),
+        0 24px 48px rgba(20, 83, 45, 0.22),
+        0 10px 20px rgba(15, 23, 42, 0.12);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      min-width: 0;
+    }
+    .login-card:hover {
+      transform: translateY(-2px);
+      border-color: #2d6a4f;
+      box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.85),
+        0 28px 54px rgba(20, 83, 45, 0.26),
+        0 12px 24px rgba(217, 107, 39, 0.12);
+    }
+    .login-logo-box {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 14px;
+      background: #ffffff;
+      border: 1.5px solid #74c69d;
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 16px rgba(21, 128, 61, 0.16);
+    }
+    .login-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .login-title {
+      margin: 0;
+      text-align: center;
+      font-size: 25px;
+      font-weight: 800;
+      color: #14532d;
+      letter-spacing: 0.2px;
+    }
+    .login-subtitle {
+      margin: 6px 0 24px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #2d6a4f;
+      font-weight: 700;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+    .form-group {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 18px;
+      min-width: 0;
+    }
+    .form-row-2 .form-group {
+      margin-bottom: 0;
+    }
+    label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #14532d;
+    }
+
+    /* Dropdown timbul + kolom berwarna + animasi tetesan air */
+    .drip-select {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+    }
+    .drip-trigger {
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1.5px solid var(--col-border, #74c69d);
+      background: var(--col-bg, linear-gradient(180deg, #ffffff 0%, #f4fbf7 100%));
+      color: var(--col-fg, #0f172a);
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      outline: none;
+      box-shadow:
+        0 7px 15px var(--col-shadow, rgba(20, 83, 45, 0.14)),
+        0 2px 5px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .drip-trigger:hover {
+      transform: translateY(-2px);
+      border-color: var(--col-accent, #2d6a4f);
+      box-shadow:
+        0 11px 22px var(--col-shadow, rgba(20, 83, 45, 0.2)),
+        0 4px 8px rgba(15, 23, 42, 0.1);
+    }
+    .drip-select.is-open .drip-trigger {
+      transform: translateY(-2px);
+      border-color: var(--col-accent, #15803d);
+      box-shadow:
+        0 0 0 3px var(--col-ring, rgba(21, 128, 61, 0.2)),
+        0 13px 24px var(--col-shadow, rgba(20, 83, 45, 0.24));
+    }
+    .drip-trigger-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+    .drip-drop-dot {
+      width: 10px;
+      height: 12px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: var(--col-accent, #15803d);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+    }
+    .drip-label-text {
+      color: var(--col-fg, #0f172a);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .drip-arrow {
+      font-size: 11px;
+      color: var(--col-fg, #2d6a4f);
+      opacity: 0.85;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      flex-shrink: 0;
+    }
+    .drip-select.is-open .drip-arrow {
+      transform: rotate(180deg);
+    }
+
+    .drip-menu {
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid #52b788;
+      box-shadow:
+        0 18px 34px rgba(20, 83, 45, 0.24),
+        0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+    .drip-select.is-open .drip-menu {
+      display: flex;
+      animation: dripPanelFall 0.28s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+    @keyframes dripPanelFall {
+      0% {
+        opacity: 0;
+        transform: translateY(-10px) scaleY(0.86);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(3px) scaleY(1.03);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scaleY(1);
+      }
+    }
+    @keyframes dropletFall {
+      0% {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.92);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .drip-option {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--col-border, transparent);
+      background: var(--col-bg, #f1f5f9);
+      color: var(--col-fg, #0f172a);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      opacity: 0;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .drip-select.is-open .drip-option {
+      animation: dropletFall 0.3s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 40ms);
+    }
+    .drip-option:hover {
+      transform: translateY(-1px) scale(1.015);
+      border-color: var(--col-accent, #2d6a4f);
+      box-shadow: 0 7px 14px rgba(15, 23, 42, 0.14);
+    }
+    .drip-option.is-selected {
+      border-color: var(--col-accent, #15803d);
+      box-shadow: 0 0 0 2px #ffffff, 0 6px 14px rgba(15, 23, 42, 0.16);
+    }
+    .drip-option-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .drip-option-dot {
+      width: 9px;
+      height: 11px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: var(--col-accent, #15803d);
+      flex-shrink: 0;
+    }
+    .drip-check {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--col-fg, #0f172a);
+      flex-shrink: 0;
+    }
+
+    /* Tema warna masing-masing pilihan */
+    .theme-ma {
+      --col-bg: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%);
+      --col-fg: #064e3b;
+      --col-border: #34d399;
+      --col-accent: #059669;
+      --col-shadow: rgba(5, 150, 105, 0.22);
+      --col-ring: rgba(5, 150, 105, 0.22);
+    }
+    .theme-mts {
+      --col-bg: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%);
+      --col-fg: #7c2d12;
+      --col-border: #fb923c;
+      --col-accent: #ea580c;
+      --col-shadow: rgba(234, 88, 12, 0.22);
+      --col-ring: rgba(234, 88, 12, 0.22);
+    }
+    .theme-tp-0 {
+      --col-bg: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      --col-fg: #14532d;
+      --col-border: #4ade80;
+      --col-accent: #16a34a;
+      --col-shadow: rgba(22, 163, 74, 0.22);
+      --col-ring: rgba(22, 163, 74, 0.22);
+    }
+    .theme-tp-1 {
+      --col-bg: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%);
+      --col-fg: #1e3a8a;
+      --col-border: #60a5fa;
+      --col-accent: #2563eb;
+      --col-shadow: rgba(37, 99, 235, 0.22);
+      --col-ring: rgba(37, 99, 235, 0.22);
+    }
+    .theme-tp-2 {
+      --col-bg: linear-gradient(180deg, #ede9fe 0%, #ddd6fe 100%);
+      --col-fg: #4c1d95;
+      --col-border: #a78bfa;
+      --col-accent: #7c3aed;
+      --col-shadow: rgba(124, 58, 237, 0.22);
+      --col-ring: rgba(124, 58, 237, 0.22);
+    }
+    .theme-ganjil {
+      --col-bg: linear-gradient(180deg, #ccfbf1 0%, #99f6e4 100%);
+      --col-fg: #115e59;
+      --col-border: #2dd4bf;
+      --col-accent: #0d9488;
+      --col-shadow: rgba(13, 148, 136, 0.22);
+      --col-ring: rgba(13, 148, 136, 0.22);
+    }
+    .theme-genap {
+      --col-bg: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      --col-fg: #78350f;
+      --col-border: #fbbf24;
+      --col-accent: #d97706;
+      --col-shadow: rgba(217, 119, 6, 0.22);
+      --col-ring: rgba(217, 119, 6, 0.22);
+    }
+
+    .btn-masuk {
+      width: 100%;
+      height: 46px;
+      margin-top: 6px;
+      border: 1px solid #b45309;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d96b27 0%, #e87a2e 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(217, 107, 39, 0.28);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.15s ease;
+    }
+    .btn-masuk:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 12px 24px rgba(217, 107, 39, 0.36);
+    }
+    .btn-masuk:active,
+    .btn-masuk.is-lifted {
+      filter: brightness(1.08);
+      transform: translateY(-4px) scale(1.035);
+      box-shadow:
+        0 0 0 3px rgba(232, 122, 46, 0.28),
+        0 16px 28px rgba(217, 107, 39, 0.45);
+    }
+    .login-note {
+      margin: 18px 0 0;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #475569;
+      overflow-wrap: break-word;
+    }
+    .login-footer-pill {
+      width: 100%;
+      max-width: 416px;
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f2fbf5;
+      border: 1px solid #74c69d;
+      box-shadow: 0 6px 14px rgba(20, 83, 45, 0.1);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      line-height: 1.45;
+      color: #14532d;
+      text-transform: uppercase;
+      overflow-wrap: break-word;
+    }
+
+    @media (max-width: 1024px) {
+      .login-split {
+        grid-template-columns: minmax(0, 1fr) 410px;
+      }
+      .login-panel {
+        padding: 24px 20px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .login-split {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        min-height: 100dvh;
+      }
+      .login-hero {
+        min-height: 0;
+        height: 215px;
+      }
+      .login-panel {
+        border-left: none;
+        border-top: 1px solid #8fc7a6;
+        padding: 18px 14px 24px;
+        gap: 12px;
+        justify-content: flex-start;
+      }
+      .login-card {
+        max-width: 100%;
+        padding: 22px 16px 20px;
+        border-radius: 16px;
+      }
+      .login-card:hover {
+        transform: none;
+      }
+      .login-logo-box {
+        width: 56px;
+        height: 56px;
+        margin-bottom: 10px;
+      }
+      .login-title {
+        font-size: 21px;
+      }
+      .login-subtitle {
+        margin: 4px 0 18px;
+        font-size: 12px;
+      }
+      .form-row-2 {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .form-group {
+        margin-bottom: 14px;
+      }
+      .drip-trigger {
+        min-height: 44px;
+        padding: 7px 9px;
+        font-size: 12.5px;
+      }
+      .drip-drop-dot {
+        width: 8px;
+        height: 10px;
+      }
+      .btn-masuk {
+        height: 44px;
+        font-size: 14.5px;
+      }
+      .login-note {
+        margin-top: 14px;
+        font-size: 11.5px;
+      }
+      .login-footer-pill {
+        max-width: 100%;
+        padding: 10px 12px;
+        font-size: 10px;
+        letter-spacing: 0.4px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .login-hero {
+        height: 180px;
+      }
+      .form-row-2 {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="./tema.css">
+<script src="./tema.js" defer></script>
+</head>
+<body>
+  <div class="login-split">
+    <div class="login-hero">
+      <img
+        src="./gambarlogin.png"
+        alt="Madrasah As'adiyah Pattiro"
+        class="login-hero-img"
+      />
+    </div>
+    <div class="login-panel">
+      <form class="login-card" id="formMasukPeriode">
+        <div class="login-logo-box">
+          <img src="./logoaser.jpg" alt="Logo As'adiyah Pattiro" />
+        </div>
+        <h1 class="login-title">Masuk Aplikasi</h1>
+        <p class="login-subtitle">Manajemen Penilaian ASPAT</p>
+
+        <input type="hidden" id="loginTingkatan" value="MA" />
+        <input type="hidden" id="loginTP" value="" />
+        <input type="hidden" id="loginSemester" value="GANJIL" />
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="triggerTingkatan">Tingkatan</label>
+            <div class="drip-select theme-ma" data-target="loginTingkatan" id="dripTingkatan">
+              <button type="button" class="drip-trigger" id="triggerTingkatan" aria-expanded="false">
+                <span class="drip-trigger-left">
+                  <span class="drip-drop-dot"></span>
+                  <span class="drip-label-text">MA</span>
+                </span>
+                <span class="drip-arrow">▼</span>
+              </button>
+              <div class="drip-menu" role="listbox">
+                <button type="button" class="drip-option theme-ma is-selected" style="--i:0" data-value="MA">
+                  <span class="drip-option-left"><span class="drip-option-dot"></span><span>MA</span></span>
+                  <span class="drip-check">✓</span>
+                </button>
+                <button type="button" class="drip-option theme-mts" style="--i:1" data-value="MTs">
+                  <span class="drip-option-left"><span class="drip-option-dot"></span><span>MTs</span></span>
+                  <span class="drip-check"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="triggerTP">Tahun Pelajaran</label>
+            <div class="drip-select theme-tp-0" data-target="loginTP" id="dripTP">
+              <button type="button" class="drip-trigger" id="triggerTP" aria-expanded="false">
+                <span class="drip-trigger-left">
+                  <span class="drip-drop-dot"></span>
+                  <span class="drip-label-text">2026/2027</span>
+                </span>
+                <span class="drip-arrow">▼</span>
+              </button>
+              <div class="drip-menu" id="menuTP" role="listbox"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="triggerSemester">Semester</label>
+          <div class="drip-select theme-ganjil" data-target="loginSemester" id="dripSemester">
+            <button type="button" class="drip-trigger" id="triggerSemester" aria-expanded="false">
+              <span class="drip-trigger-left">
+                <span class="drip-drop-dot"></span>
+                <span class="drip-label-text">GANJIL</span>
+              </span>
+              <span class="drip-arrow">▼</span>
+            </button>
+            <div class="drip-menu" role="listbox">
+              <button type="button" class="drip-option theme-ganjil is-selected" style="--i:0" data-value="GANJIL">
+                <span class="drip-option-left"><span class="drip-option-dot"></span><span>GANJIL</span></span>
+                <span class="drip-check">✓</span>
+              </button>
+              <button type="button" class="drip-option theme-genap" style="--i:1" data-value="GENAP">
+                <span class="drip-option-left"><span class="drip-option-dot"></span><span>GENAP</span></span>
+                <span class="drip-check"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-masuk" id="btnMasuk">Masuk</button>
+
+        <p class="login-note">
+          Data dimuat terpisah sesuai tingkatan, tahun pelajaran &amp; semester yang dipilih.
+        </p>
+      </form>
+
+      <div class="login-footer-pill">
+        APLIKASI PENILAIAN AS'ADIYAH PATTIRO
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = "sesi_penilaian_pattiro_v1";
+    const TP_THEMES = ["theme-tp-0", "theme-tp-1", "theme-tp-2"];
+
+    function dapatkanDaftarTigaTahun() {
+      const tahunSekarang = new Date().getFullYear();
+      const daftar = [];
+      for (let i = 0; i < 3; i++) {
+        const awal = tahunSekarang + i;
+        daftar.push(`${awal}/${awal + 1}`);
+      }
+      return daftar;
+    }
+
+    function isiOpsiTahun() {
+      const menu = document.getElementById("menuTP");
+      const hiddenTP = document.getElementById("loginTP");
+      if (!menu) return;
+
+      const daftarTP = dapatkanDaftarTigaTahun();
+      if (hiddenTP && !hiddenTP.value) {
+        hiddenTP.value = daftarTP[0];
+      }
+
+      menu.innerHTML = "";
+      daftarTP.forEach(function (val, idx) {
+        const themeClass = TP_THEMES[idx % TP_THEMES.length];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `drip-option ${themeClass}`;
+        btn.style.setProperty("--i", String(idx));
+        btn.dataset.value = val;
+        btn.innerHTML = `<span class="drip-option-left"><span class="drip-option-dot"></span><span>${val}</span></span><span class="drip-check"></span>`;
+        menu.appendChild(btn);
+      });
+    }
+
+    function tutupSemuaDropdown(kecualiId) {
+      document.querySelectorAll(".drip-select.is-open").forEach(function (el) {
+        if (el.id !== kecualiId) {
+          el.classList.remove("is-open");
+          const trig = el.querySelector(".drip-trigger");
+          if (trig) trig.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+
+    function terapkanTemaKeWrapper(wrapper, matchedOption) {
+      if (!wrapper || !matchedOption) return;
+      Array.from(wrapper.classList).forEach(function (cls) {
+        if (cls.startsWith("theme-")) wrapper.classList.remove(cls);
+      });
+      matchedOption.classList.forEach(function (cls) {
+        if (cls.startsWith("theme-")) wrapper.classList.add(cls);
+      });
+    }
+
+    function setNilaiDropdown(wrapper, nilaiBaru) {
+      if (!wrapper) return;
+      const targetId = wrapper.dataset.target;
+      const hiddenInput = document.getElementById(targetId);
+      const labelText = wrapper.querySelector(".drip-label-text");
+      const options = Array.from(wrapper.querySelectorAll(".drip-option"));
+      if (!options.length) return;
+
+      let matchedOption = options.find(function (opt) {
+        return opt.dataset.value === nilaiBaru;
+      });
+
+      if (!matchedOption) {
+        matchedOption = options[0];
+      }
+
+      if (hiddenInput) hiddenInput.value = matchedOption.dataset.value;
+      if (labelText) labelText.textContent = matchedOption.dataset.value;
+      terapkanTemaKeWrapper(wrapper, matchedOption);
+
+      options.forEach(function (opt) {
+        const isSel = opt === matchedOption;
+        opt.classList.toggle("is-selected", isSel);
+        const chk = opt.querySelector(".drip-check");
+        if (chk) chk.textContent = isSel ? "✓" : "";
+      });
+    }
+
+    function pasangEventDropdown() {
+      document.querySelectorAll(".drip-select").forEach(function (wrapper) {
+        const trigger = wrapper.querySelector(".drip-trigger");
+        const menu = wrapper.querySelector(".drip-menu");
+
+        if (trigger) {
+          trigger.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const akanBuka = !wrapper.classList.contains("is-open");
+            tutupSemuaDropdown(wrapper.id);
+            wrapper.classList.toggle("is-open", akanBuka);
+            trigger.setAttribute("aria-expanded", akanBuka ? "true" : "false");
+          });
+        }
+
+        if (menu) {
+          menu.addEventListener("click", function (e) {
+            const opt = e.target.closest(".drip-option");
+            if (!opt) return;
+            e.stopPropagation();
+            setNilaiDropdown(wrapper, opt.dataset.value);
+            wrapper.classList.remove("is-open");
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+          });
+        }
+      });
+
+      document.addEventListener("click", function () {
+        tutupSemuaDropdown(null);
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") tutupSemuaDropdown(null);
+      });
+    }
+
+    function muatPilihanTerakhir() {
+      const daftarTP = dapatkanDaftarTigaTahun();
+      const tpDefault = daftarTP[0] || "2026/2027";
+
+      setNilaiDropdown(document.getElementById("dripTingkatan"), "MA");
+      setNilaiDropdown(document.getElementById("dripTP"), tpDefault);
+      setNilaiDropdown(document.getElementById("dripSemester"), "GANJIL");
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (saved && saved.tingkatan) {
+          setNilaiDropdown(document.getElementById("dripTingkatan"), saved.tingkatan);
+        }
+        if (saved && saved.tp && daftarTP.includes(saved.tp)) {
+          setNilaiDropdown(document.getElementById("dripTP"), saved.tp);
+        }
+        if (saved && saved.semester) {
+          setNilaiDropdown(document.getElementById("dripSemester"), saved.semester);
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("formMasukPeriode").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const btnMasuk = document.getElementById("btnMasuk");
+      if (btnMasuk) {
+        btnMasuk.disabled = true;
+        btnMasuk.classList.add("is-lifted");
+      }
+
+      const daftarTP = dapatkanDaftarTigaTahun();
+      const tingkatan = document.getElementById("loginTingkatan").value || "MA";
+      const tp = document.getElementById("loginTP").value || daftarTP[0] || "2026/2027";
+      const semester = document.getElementById("loginSemester").value || "GANJIL";
+
+      const sesi = {
+        loggedIn: true,
+        tingkatan,
+        tp,
+        semester,
+        loginAt: new Date().toISOString()
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(sesi));
+
+      const params = new URLSearchParams({ tingkatan, tp, semester });
+      setTimeout(function () {
+        window.location.href = `./index.html?${params.toString()}`;
+      }, 220);
+    });
+
+    isiOpsiTahun();
+    pasangEventDropdown();
+    muatPilihanTerakhir();
+  </script>
+</body>
+</html>

@@ -1,0 +1,4524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <title>Analisis Penilaian</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <style id="dynamicPrintStyle">
+    @page {
+      size: 216mm 330mm portrait;
+      margin: 7mm 8mm 7mm 9mm;
+    }
+  </style>
+  <style>
+    :root {
+      --fs-label: clamp(10.5px, 0.9vw, 11.5px);
+      --fs-control: clamp(11.5px, 1vw, 12.5px);
+      --fs-option: clamp(11px, 0.95vw, 12px);
+      --fs-btn: clamp(11.5px, 1vw, 12.5px);
+      --ctrl-h: clamp(34px, 3vw, 38px);
+      --pad-card: clamp(10px, 1.2vw, 14px);
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f0fdf4;
+      color: #0f172a;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      scroll-behavior: smooth;
+    }
+    .analisis-wrap {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: clamp(6px, 1vw, 12px) clamp(6px, 0.9vw, 12px) 24px;
+    }
+    .analisis-sheet {
+      background: #ffffff;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 14px;
+      padding: clamp(12px, 1.5vw, 18px) clamp(12px, 1.8vw, 22px);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* KARTU NOTIFIKASI KONFIRMASI DOWNLOAD EXCEL */
+    .excel-confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .excel-confirm-backdrop.is-open {
+      display: flex;
+      opacity: 1;
+    }
+    .excel-confirm-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid #6ee7b7;
+      border-top: 5px solid #059669;
+      border-radius: 16px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+      padding: 18px 20px 16px;
+      transform: translateY(10px) scale(0.97);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .excel-confirm-backdrop.is-open .excel-confirm-card {
+      transform: translateY(0) scale(1);
+    }
+    .excel-confirm-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .excel-confirm-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 16px rgba(5, 150, 105, 0.28);
+    }
+    .excel-confirm-title {
+      margin: 0 0 3px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #064e3b;
+    }
+    .excel-confirm-sub {
+      margin: 0;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.4;
+    }
+    .excel-confirm-meta {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      display: grid;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .excel-confirm-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .excel-confirm-key {
+      color: #065f46;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .excel-confirm-val {
+      color: #0f172a;
+      font-weight: 800;
+      text-align: right;
+      word-break: break-word;
+    }
+    .excel-confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .excel-btn-cancel {
+      min-height: 38px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .excel-btn-cancel:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    .excel-btn-confirm {
+      min-height: 38px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1.5px solid #047857;
+      background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(5, 150, 105, 0.25);
+    }
+    .excel-btn-confirm:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    /* NOTIFIKASI KECIL INTERAKTIF */
+    .cursor-callout-notif {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10000;
+      max-width: min(86vw, 260px);
+      background: #991b1b;
+      color: #ffffff;
+      border: 1.5px solid #fca5a5;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.3;
+      box-shadow: 0 8px 20px rgba(127, 29, 29, 0.3);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(0.96);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      white-space: normal;
+    }
+    .cursor-callout-notif::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: -6px;
+      transform: translateY(-50%);
+      border-width: 6px 6px 6px 0;
+      border-style: solid;
+      border-color: transparent #991b1b transparent transparent;
+    }
+    .cursor-callout-notif.is-flip-left::after {
+      left: auto;
+      right: -6px;
+      border-width: 6px 0 6px 6px;
+      border-color: transparent transparent transparent #991b1b;
+    }
+    .cursor-callout-notif.is-show {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* POPUP NOTIFIKASI ATAS */
+    .analisis-popup-toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 9999;
+      max-width: min(92vw, 520px);
+      background: #7f1d1d;
+      color: #ffffff;
+      border: 1px solid #fca5a5;
+      border-left: 5px solid #f87171;
+      border-radius: 10px;
+      padding: 9px 12px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--fs-control);
+      font-weight: 700;
+      line-height: 1.35;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .analisis-popup-toast.is-show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+    .analisis-popup-toast.is-info {
+      background: #065f46;
+      border-color: #6ee7b7;
+      border-left-color: #34d399;
+    }
+    .analisis-popup-close {
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      width: 22px;
+      height: 22px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* PANEL KONTROL ATAS */
+    .analisis-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1vw, 12px);
+      background: linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 100%);
+      border: 1.5px solid #6ee7b7;
+      border-radius: 14px;
+      padding: var(--pad-card);
+      margin-bottom: clamp(12px, 1.4vw, 16px);
+      width: 100%;
+      min-width: 0;
+    }
+    .analisis-sides-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(10px, 1.2vw, 16px);
+      align-items: stretch;
+      width: 100%;
+    }
+    .analisis-side-card {
+      background: #ffffff;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 12px;
+      padding: clamp(10px, 1vw, 13px) clamp(12px, 1.2vw, 16px);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: clamp(8px, 0.9vw, 11px) clamp(10px, 1.1vw, 14px);
+      align-content: start;
+      min-width: 0;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+    }
+    .analisis-toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 9px;
+      border-top: 1px dashed #86efac;
+    }
+    .analisis-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .analisis-field {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .analisis-field label {
+      font-size: var(--fs-label);
+      font-weight: 800;
+      color: #065f46;
+      letter-spacing: 0.15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .analisis-field select.native-select-hidden {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+    }
+
+    /* DROPDOWN KUSTOM */
+    .custom-dd {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+    }
+    .custom-dd.is-open {
+      z-index: 60;
+    }
+    .custom-dd-trigger {
+      width: 100%;
+      min-height: var(--ctrl-h);
+      height: var(--ctrl-h);
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: var(--fs-control);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      outline: none;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .custom-dd[data-dd-type="kelas"] .custom-dd-trigger {
+      background: linear-gradient(135deg, #bbf7d0 0%, #86efac 100%);
+      border: 1.5px solid #10b981;
+      color: #064e3b;
+    }
+    .custom-dd[data-dd-type="mapel"] .custom-dd-trigger {
+      background: linear-gradient(135deg, #99f6e4 0%, #5eead4 100%);
+      border: 1.5px solid #0d9488;
+      color: #134e4a;
+    }
+    .custom-dd[data-dd-type="jenis"] .custom-dd-trigger {
+      background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%);
+      border: 1.5px solid #ea580c;
+      color: #7c2d12;
+    }
+    .custom-dd-trigger:hover,
+    .custom-dd.is-open .custom-dd-trigger {
+      transform: scale(1.015) translateY(-1px);
+      border-color: #d96b27;
+      box-shadow: 0 6px 14px rgba(217, 107, 39, 0.22);
+    }
+    .custom-dd-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    .custom-dd-value {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .custom-dd-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: #059669;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+    }
+    .custom-dd[data-dd-type="mapel"] .custom-dd-dot {
+      background: #0f766e;
+    }
+    .custom-dd[data-dd-type="jenis"] .custom-dd-dot {
+      background: #c2410c;
+    }
+    .custom-dd-arrow {
+      font-size: 9.5px;
+      font-weight: 900;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+    .custom-dd.is-open .custom-dd-arrow {
+      transform: rotate(180deg);
+    }
+    .custom-dd-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      min-width: 100%;
+      width: max-content;
+      max-width: min(300px, 88vw);
+      z-index: 90;
+      max-height: 230px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 5px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #34d399;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.32);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .custom-dd.is-open .custom-dd-menu {
+      display: flex;
+    }
+    .custom-dd-option {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      font-size: var(--fs-option);
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: left;
+      cursor: pointer;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+    .custom-dd-option:hover,
+    .custom-dd-option.is-selected {
+      border-color: #ea580c;
+      box-shadow: 0 0 0 1.5px rgba(249, 115, 22, 0.45);
+    }
+
+    .analisis-field input[type="number"],
+    .analisis-field input[type="text"] {
+      width: 100%;
+      min-height: var(--ctrl-h);
+      height: var(--ctrl-h);
+      padding: 4px 10px;
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      font-size: var(--fs-control);
+      background: #f0fdf4;
+      color: #0f172a;
+      font-weight: 700;
+      outline: none;
+    }
+    .analisis-field input[type="number"] {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+      border-color: #34d399;
+      color: #064e3b;
+      font-weight: 800;
+    }
+    .analisis-field input:focus {
+      background: #ffffff;
+      border-color: #e87a2e;
+      box-shadow: 0 0 0 2.5px rgba(232, 122, 46, 0.22);
+    }
+
+    .analisis-btn {
+      min-height: var(--ctrl-h);
+      padding: 5px 16px;
+      border-radius: 10px;
+      border: 1.5px solid #c2410c;
+      background: linear-gradient(135deg, #fb923c 0%, #e87a2e 55%, #c2410c 100%);
+      color: #ffffff;
+      font-size: var(--fs-btn);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .analisis-btn-danger {
+      min-height: var(--ctrl-h);
+      padding: 5px 15px;
+      border-radius: 10px;
+      border: 1.5px solid #fca5a5;
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+      color: #b91c1c;
+      font-size: var(--fs-btn);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .analisis-btn-secondary {
+      min-height: var(--ctrl-h);
+      padding: 5px 15px;
+      border-radius: 10px;
+      border: 1.5px solid #5eead4;
+      background: linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%);
+      color: #115e59;
+      font-size: var(--fs-btn);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .analisis-btn-excel {
+      min-height: var(--ctrl-h);
+      padding: 5px 15px;
+      border-radius: 10px;
+      border: 1.5px solid #047857;
+      background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%);
+      color: #ffffff;
+      font-size: var(--fs-btn);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .analisis-btn-excel:hover {
+      filter: brightness(1.05);
+    }
+
+    .analisis-status {
+      font-size: var(--fs-label);
+      font-weight: 700;
+      color: #065f46;
+      background: #bbf7d0;
+      border: 1px solid #34d399;
+      padding: 5px 10px;
+      border-radius: 8px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .analisis-status.is-warning {
+      color: #991b1b;
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+    .analisis-status:empty {
+      display: none;
+    }
+
+    /* PANEL 4 ARAH KURSOR */
+    .mobile-arrow-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      border: 1.5px solid #34d399;
+    }
+    .mobile-arrow-bar.is-visible {
+      display: flex;
+    }
+    .mobile-arrow-info {
+      font-size: 11px;
+      font-weight: 800;
+      color: #065f46;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mobile-arrow-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .mobile-arrow-btn {
+      width: 34px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid #059669;
+      background: #ffffff;
+      color: #064e3b;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-arrow-btn:active {
+      background: #bbf7d0;
+    }
+
+    /* KOP */
+    .kop-wrap {
+      display: grid;
+      grid-template-columns: 64px 1fr 64px;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2.5px double #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .kop-logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      justify-self: center;
+    }
+    .kop-spacer {
+      width: 64px;
+      height: 1px;
+    }
+    .kop-text {
+      text-align: center;
+      min-width: 0;
+    }
+    .kop-text h1 {
+      margin: 0 0 2px;
+      font-size: clamp(12.5px, 1.35vw, 15px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .kop-text h2 {
+      margin: 0 0 2px;
+      font-size: clamp(12px, 1.25vw, 13.5px);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .kop-text p {
+      margin: 0;
+      font-size: clamp(9.5px, 0.95vw, 10.5px);
+      color: #334155;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+    }
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .info-table td {
+      padding: 2px 3px;
+      vertical-align: middle;
+    }
+    .info-label {
+      font-weight: 700;
+      width: 168px;
+      white-space: nowrap;
+    }
+    .info-sep {
+      width: 12px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .info-val {
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* TABEL UTAMA */
+    .table-wrap {
+      width: 100%;
+      max-height: min(66vh, 580px);
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1.5px solid #334155;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      position: relative;
+      background: #ffffff;
+    }
+    table.main-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 11px;
+      --no-w: 36px;
+      --nama-w: 195px;
+      --r1-h: 24px;
+      --r2-h: 24px;
+      --r3-h: 26px;
+    }
+    table.main-table th,
+    table.main-table td {
+      border-right: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+      padding: 3px 4px;
+      text-align: center;
+      vertical-align: middle;
+      background-clip: padding-box;
+    }
+    table.main-table thead tr:first-child th {
+      border-top: none;
+    }
+    table.main-table th:first-child,
+    table.main-table td:first-child {
+      border-left: none;
+    }
+    table.main-table thead th,
+    table.main-table thead td {
+      position: sticky;
+      z-index: 20;
+      background: #dcfce7;
+      color: #064e3b;
+      font-weight: 800;
+    }
+    table.main-table thead tr:nth-child(1) th {
+      top: 0;
+      height: var(--r1-h);
+    }
+    table.main-table thead tr:nth-child(2) th {
+      top: var(--r1-h);
+      height: var(--r2-h);
+    }
+    table.main-table thead tr:nth-child(3) th,
+    table.main-table thead tr:nth-child(3) td {
+      top: calc(var(--r1-h) + var(--r2-h));
+      height: var(--r3-h);
+      background: #22c55e !important;
+      color: #052e16 !important;
+      font-weight: 800;
+    }
+    table.main-table thead th.blok-pg-hdr {
+      background: #99f6e4 !important;
+      color: #115e59 !important;
+    }
+    table.main-table thead th.blok-esai-hdr {
+      background: #fed7aa !important;
+      color: #7c2d12 !important;
+    }
+
+    .col-no {
+      width: var(--no-w);
+      min-width: var(--no-w);
+      max-width: var(--no-w);
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background: #ffffff;
+      font-weight: 700;
+    }
+    .col-nama {
+      width: var(--nama-w);
+      min-width: var(--nama-w);
+      max-width: var(--nama-w);
+      text-align: left !important;
+      padding-left: 7px !important;
+      position: sticky;
+      left: var(--no-w);
+      z-index: 10;
+      background: #ffffff;
+      font-weight: 600;
+      box-shadow: 2px 0 5px rgba(15, 23, 42, 0.08);
+    }
+    table.main-table thead th.col-no,
+    table.main-table thead th.col-nama {
+      z-index: 35 !important;
+      background: #dcfce7 !important;
+    }
+    table.main-table thead tr:nth-child(3) th.col-no {
+      z-index: 35 !important;
+      background: #22c55e !important;
+    }
+    td.sticky-rekap-label {
+      position: sticky;
+      left: 0;
+      z-index: 12;
+      text-align: left !important;
+      padding-left: 8px !important;
+      font-weight: 700;
+      box-shadow: 2px 0 5px rgba(15, 23, 42, 0.08);
+    }
+
+    .col-soal { min-width: 40px; width: 40px; }
+    .col-num { min-width: 58px; width: 58px; }
+    .col-ket { min-width: 46px; width: 46px; }
+
+    .cell-max-input {
+      width: 34px;
+      height: 22px;
+      border: 1px solid rgba(5, 46, 22, 0.35);
+      background: #bbf7d0;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #052e16;
+      border-radius: 3px;
+      padding: 0;
+      caret-color: #052e16;
+    }
+    .cell-max-input.is-empty-max {
+      background: #fef08a;
+      border-color: #dc2626;
+      color: #7f1d1d;
+      caret-color: #7f1d1d;
+    }
+    .cell-max-input:focus,
+    .cell-max-input.is-cursor-active {
+      outline: 2px solid #064e3b;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.35);
+    }
+    .cell-input {
+      width: 34px;
+      height: 24px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+      border-radius: 3px;
+      padding: 0;
+      caret-color: #059669;
+    }
+    .cell-input.is-locked-max {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .cell-input:hover {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+    .cell-input:focus,
+    .cell-input.is-cursor-active {
+      outline: 2px solid #059669;
+      background: #fef9c3;
+      border-color: #059669;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.28);
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    tbody tr:hover td {
+      background-color: #f0fdf4;
+    }
+    tbody tr:hover td.col-no,
+    tbody tr:hover td.col-nama {
+      background-color: #dcfce7;
+    }
+    tbody tr.is-active-row td.col-no,
+    tbody tr.is-active-row td.col-nama {
+      background-color: #d1fae5;
+      color: #064e3b;
+      font-weight: 800;
+    }
+
+    .badge-l {
+      font-weight: 800;
+      color: #065f46;
+      background: #d1fae5 !important;
+    }
+    .badge-tl {
+      font-weight: 800;
+      color: #b91c1c;
+      background: #fee2e2 !important;
+    }
+    .row-rekap td {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+    .row-analisis-hdr td {
+      background: #e2e8f0 !important;
+      font-weight: 800;
+      text-align: left !important;
+      padding-left: 8px !important;
+    }
+    .row-analisis td {
+      background: #ffffff;
+      font-weight: 600;
+    }
+    .label-left {
+      text-align: left !important;
+      padding-left: 8px !important;
+      font-weight: 700;
+    }
+    .box-rekap-kanan {
+      text-align: left !important;
+      padding: 6px 8px !important;
+      background: #f8fafc !important;
+      vertical-align: top !important;
+    }
+    .remedi-textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 11px;
+      resize: vertical;
+      margin-top: 4px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .print-mirror-text {
+      display: none;
+    }
+
+    /* TANDA TANGAN (SELALU 2 KOLOM SEJAJAR KE SAMPING DI SEMUA LAYAR & CETAK) */
+    .ttd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(12px, 3vw, 40px);
+      row-gap: 14px;
+      align-items: start;
+      margin-top: 16px;
+      font-size: 11.5px;
+      width: 100%;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ttd-box,
+    .ttd-box-right {
+      min-width: 0;
+      width: 100%;
+      max-width: 360px;
+      padding-left: 20px;
+      padding-right: 8px;
+      text-align: left;
+      line-height: 1.45;
+      justify-self: start;
+    }
+    .ttd-box-right {
+      justify-self: end;
+    }
+    .ttd-space {
+      height: 54px;
+    }
+    .ttd-nip-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      width: 100%;
+    }
+    .ttd-nip-label {
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+    .ttd-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      outline: none;
+      padding: 1px 2px;
+      margin: 0;
+      background: transparent;
+      color: #0f172a;
+      font-size: 11.5px;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.4;
+    }
+    .ttd-input-bold {
+      font-weight: 700;
+    }
+    .ttd-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    .ttd-input:focus {
+      background: #f0fdf4;
+      border-radius: 3px;
+    }
+
+    @media (max-width: 720px) {
+      .analisis-wrap { padding: 4px; }
+      .analisis-sheet { padding: 10px 8px; border-radius: 10px; }
+      .analisis-side-card { grid-template-columns: 1fr; padding: 9px; }
+      .kop-wrap { grid-template-columns: 44px 1fr 0px; gap: 6px; }
+      .kop-logo { width: 42px; height: 42px; }
+      .kop-spacer { display: none; }
+      table.main-table { --no-w: 28px; --nama-w: 132px; }
+      .cell-max-input, .cell-input { width: 34px; height: 28px; font-size: 13px; }
+      .info-grid { grid-template-columns: 1fr; gap: 6px; }
+      .ttd-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 10px;
+        font-size: 10.5px;
+      }
+      .ttd-box, .ttd-box-right {
+        max-width: 100%;
+        padding-left: 6px;
+        padding-right: 4px;
+        justify-self: stretch;
+      }
+      .ttd-input { font-size: 10.5px; }
+      .ttd-space { height: 44px; }
+    }
+
+    @media (max-width: 540px) {
+      .ttd-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 8px;
+        font-size: 9.5px;
+      }
+      .ttd-box, .ttd-box-right {
+        max-width: 100%;
+        padding-left: 2px;
+        padding-right: 2px;
+        justify-self: stretch;
+        line-height: 1.35;
+      }
+      .ttd-input { font-size: 9.5px; }
+      .ttd-space { height: 38px; }
+      .excel-confirm-actions {
+        flex-direction: column-reverse;
+      }
+      .excel-btn-cancel, .excel-btn-confirm {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #ffffff !important;
+        width: 100% !important;
+        overflow: visible !important;
+      }
+      .analisis-wrap {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      .analisis-toolbar,
+      .mobile-arrow-bar,
+      .analisis-popup-toast,
+      .cursor-callout-notif,
+      .excel-confirm-backdrop,
+      .custom-dd-menu,
+      .no-print {
+        display: none !important;
+      }
+      .analisis-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+      }
+      .kop-wrap {
+        grid-template-columns: 52px 1fr 52px !important;
+        gap: 6px !important;
+        padding-bottom: 5px !important;
+        margin-bottom: 6px !important;
+      }
+      .kop-logo {
+        width: 46px !important;
+        height: 46px !important;
+        display: block !important;
+      }
+      .kop-spacer {
+        display: block !important;
+        width: 52px !important;
+      }
+      .info-grid {
+        grid-template-columns: 1.2fr 1fr !important;
+        gap: 8px !important;
+        margin-bottom: 6px !important;
+        font-size: 9.5px !important;
+      }
+      .table-wrap {
+        max-height: none !important;
+        overflow: visible !important;
+        border: 1px solid #0f172a !important;
+        border-radius: 0 !important;
+        margin-bottom: 8px !important;
+      }
+      table.main-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        font-size: 7.4pt !important;
+        --no-w: 20px !important;
+        --nama-w: 112px !important;
+      }
+      body.print-landscape-pg-esai table.main-table {
+        table-layout: auto !important;
+        font-size: 8.2pt !important;
+        --no-w: 24px !important;
+        --nama-w: 135px !important;
+      }
+      table.main-table th,
+      table.main-table td {
+        padding: 1.5px 1.5px !important;
+        border-color: #0f172a !important;
+        overflow-wrap: break-word;
+      }
+      body:not(.print-landscape-pg-esai) table.main-table .col-soal {
+        min-width: 0 !important;
+        width: auto !important;
+      }
+      body:not(.print-landscape-pg-esai) table.main-table .col-num {
+        min-width: 0 !important;
+        width: 34px !important;
+      }
+      body:not(.print-landscape-pg-esai) table.main-table .col-ket {
+        min-width: 0 !important;
+        width: 24px !important;
+      }
+      table.main-table thead th,
+      table.main-table thead td,
+      .col-no,
+      .col-nama,
+      td.sticky-rekap-label {
+        position: static !important;
+        box-shadow: none !important;
+      }
+      table.main-table thead tr:nth-child(3) th,
+      table.main-table thead tr:nth-child(3) td {
+        background: #22c55e !important;
+        color: #052e16 !important;
+      }
+      table.main-table thead th.blok-pg-hdr {
+        background: #99f6e4 !important;
+        color: #115e59 !important;
+      }
+      table.main-table thead th.blok-esai-hdr {
+        background: #fed7aa !important;
+        color: #7c2d12 !important;
+      }
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .cell-max-input,
+      .cell-input,
+      .remedi-textarea,
+      .ttd-input {
+        display: none !important;
+      }
+      .print-mirror-text {
+        display: inline-block !important;
+        width: 100%;
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.3;
+      }
+      .ttd-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        column-gap: 24px !important;
+        row-gap: 0 !important;
+        margin-top: 10px !important;
+        font-size: 9.5pt !important;
+        width: 100% !important;
+      }
+      .ttd-box,
+      .ttd-box-right {
+        justify-self: stretch !important;
+        padding-left: 16px !important;
+        padding-right: 12px !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      .ttd-space {
+        height: 40px !important;
+      }
+    }
+
+    /* ===== TAMPILAN MODERN PANEL ATAS ===== */
+    .analisis-toolbar, .analisis-toolbar *, .excel-confirm-card, .excel-confirm-card *, .analisis-popup-toast, .analisis-popup-toast * {
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    }
+    .analisis-toolbar { background: #f6fcf9; border: 1px solid #d5eee2; border-radius: 20px; }
+    .analisis-side-card { border: 1px solid #e0f0e8; border-radius: 16px; box-shadow: 0 6px 20px rgba(6, 95, 70, .06); }
+    .analisis-field label { font-weight: 600; color: #47685a; }
+    .analisis-toolbar .custom-dd[data-dd-type] .custom-dd-trigger,
+    .analisis-field input[type="number"] {
+      height: 44px; min-height: 44px; padding: 0 14px; border-radius: 13px;
+      background: #fff; border: 1.5px solid #dbe9e2; color: #10241c; font-weight: 600; box-shadow: none;
+    }
+    .analisis-toolbar .custom-dd[data-dd-type] .custom-dd-trigger:hover,
+    .analisis-toolbar .custom-dd.is-open .custom-dd-trigger,
+    .analisis-field input[type="number"]:focus {
+      transform: none; border-color: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, .16);
+    }
+    .custom-dd-arrow { font-size: 0; width: 8px; height: 8px; border: solid #5c7a6d; border-width: 0 2px 2px 0; rotate: 45deg; }
+    .custom-dd.is-open .custom-dd-arrow { transform: none; rotate: 225deg; }
+    .custom-dd-menu {
+      top: calc(100% + 8px); max-height: 280px; padding: 6px; gap: 2px; border-radius: 16px;
+      background: #fff; border: 1px solid #dbe9e2; box-shadow: 0 18px 40px rgba(6, 60, 44, .18);
+    }
+    .custom-dd.is-open .custom-dd-menu { animation: dd-buka .18s ease-out; }
+    @keyframes dd-buka { from { opacity: 0; translate: 0 -6px; } }
+    .custom-dd-option {
+      display: flex; flex-shrink: 0; align-items: center; gap: 10px; min-height: 38px; padding: 8px 12px;
+      background: transparent; color: #10241c; border: 0; border-radius: 10px; font-weight: 500;
+    }
+    .custom-dd-option[hidden] { display: none; }
+    .custom-dd-option::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); flex-shrink: 0; }
+    .custom-dd-option:hover, .custom-dd-option:focus-visible { background: #eefaf4; box-shadow: none; outline: none; }
+    .custom-dd-option.is-selected { background: #dcf7ea; box-shadow: none; font-weight: 700; }
+    .custom-dd-option.is-selected::after { content: "✓"; margin-left: auto; color: #047857; }
+    .custom-dd-search { flex-shrink: 0; height: 36px; margin-bottom: 4px; padding: 0 10px; border: 1px solid #dbe9e2; border-radius: 10px; font-size: 13px; }
+
+    .app-btn {
+      position: relative; width: 76px; padding: 0; border: 0; background: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 600; color: #2c4a3d; -webkit-tap-highlight-color: transparent;
+    }
+    .app-ico {
+      width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; color: var(--c);
+      background: color-mix(in srgb, var(--c) 11%, #fff); border: 1px solid color-mix(in srgb, var(--c) 22%, #fff);
+      transition: transform .22s cubic-bezier(.3, 1.8, .5, 1), background .2s, color .2s, box-shadow .2s;
+    }
+    .app-ico svg { width: 28px; height: 28px; }
+    .app-btn:hover .app-ico, .app-btn:focus-visible .app-ico { background: var(--c); color: #fff; transform: translateY(-4px); box-shadow: 0 12px 20px -8px var(--c); }
+    .app-btn:active .app-ico { transform: scale(.9); }
+    .app-btn:focus-visible { outline: 2px solid var(--c); outline-offset: 4px; border-radius: 14px; }
+    .app-btn:hover .g-naik { animation: ico-gerak .8s ease-in-out infinite; }
+    .app-ico g { transition: transform .2s; }
+    .app-btn:hover .g-tutup { transform: translateY(-2px) rotate(-10deg); transform-origin: 4px 7px; }
+    @keyframes ico-gerak { 50% { transform: translateY(2px); } }
+    @media (hover: hover) {
+      .app-btn::after {
+        content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 0; white-space: nowrap;
+        background: #10241c; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 11px;
+        opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 30;
+      }
+      .app-btn:hover::after { opacity: 1; }
+    }
+    .analisis-status { border-radius: 99px; padding: 8px 14px; font-weight: 600; background: #e6f8ef; border-color: #b5e8d0; }
+    @media (max-width: 540px) {
+      .analisis-btn-group { width: 100%; flex-wrap: nowrap; gap: 0; }
+      .app-btn { flex: 1; width: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-ico, .app-btn:hover .g-naik, .custom-dd.is-open .custom-dd-menu { transition: none; animation: none; }
+    }
+
+    /* ===== KARTU FILTER BERWARNA ===== */
+    .f-kelas { --k: #059669; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27/%3E%3Cpath%20d%3D%27M2.500%2020a6.500%206.500%200%200%201%2013%200M16%204.800a3.500%203.500%200%200%201%200%206.400M18%2014.500a6%206%200%200%201%203.500%205.500%27/%3E%3C/svg%3E"); }
+    .f-mapel { --k: #2563eb; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%206C10%204.500%207%204%203%204.500V19c4-.5%207%200%209%201.500%202-1.500%205-2%209-1.500V4.500C17%204%2014%204.500%2012%206zM12%206v14%27/%3E%3C/svg%3E"); }
+    .f-jenis { --k: #ea580c; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020V11M10%2020V4M16%2020v-6M2.500%2020h19%27/%3E%3C/svg%3E"); }
+    .f-soal { --k: #7c3aed; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10%206h11M10%2012h11M10%2018h11M3%206l1.500%201.500L7%205M3%2012l1.500%201.500L7%2011M3%2018l1.500%201.500L7%2017%27/%3E%3C/svg%3E"); }
+    .f-pg { --k: #7c3aed; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273.500%27/%3E%3C/svg%3E"); }
+    .f-esai { --k: #db2777; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020h4L19%209l-4-4L4%2016zM13%207l4%204%27/%3E%3C/svg%3E"); }
+    .analisis-toolbar .analisis-side-card { background: transparent; border: 0; box-shadow: none; padding: 0; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+    .analisis-side-card .analisis-field {
+      display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 11px; row-gap: 0; align-content: center;
+      padding: 10px 12px; min-height: 68px; background: #fff; border-radius: 18px;
+      border: 1.5px solid color-mix(in srgb, var(--k) 20%, #fff);
+      transition: translate .2s, box-shadow .2s, border-color .2s;
+    }
+    .analisis-side-card .analisis-field:hover, .analisis-side-card .analisis-field:focus-within {
+      translate: 0 -2px; border-color: var(--k); box-shadow: 0 12px 24px -12px var(--k);
+    }
+    .analisis-side-card .analisis-field:has(.is-open) { z-index: 70; border-color: var(--k); }
+    .analisis-field::before, .analisis-field::after { content: ""; grid-area: 1 / 1 / 3 / 2; align-self: center; height: 42px; border-radius: 13px; pointer-events: none; }
+    .analisis-field::before { background: color-mix(in srgb, var(--k) 12%, #fff); transition: background .2s; }
+    .analisis-field::after { background: var(--k); -webkit-mask: var(--ik) center / 23px no-repeat; mask: var(--ik) center / 23px no-repeat; transition: background .2s; }
+    .analisis-field:focus-within::before, .analisis-field:hover::before { background: var(--k); }
+    .analisis-field:focus-within::after, .analisis-field:hover::after { background: #fff; }
+    .analisis-side-card .analisis-field label { grid-area: 1 / 2; font-size: 11px; font-weight: 600; color: var(--k); }
+    .analisis-field .custom-dd { grid-area: 2 / 2; }
+    .analisis-toolbar .analisis-field .custom-dd[data-dd-type] .custom-dd-trigger,
+    .analisis-side-card .analisis-field input[type="number"] {
+      height: 28px; min-height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: none; font-size: 13.5px; font-weight: 700;
+    }
+    .analisis-field .custom-dd-trigger:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
+    .analisis-field .custom-dd-dot { display: none; }
+    .analisis-field .custom-dd-arrow { border-color: var(--k); margin-right: 4px; }
+    .analisis-field .custom-dd-menu { top: calc(100% + 16px); left: -54px; min-width: calc(100% + 66px); }
+    .analisis-field .custom-dd-option::before { background: var(--k); }
+    .analisis-field .custom-dd-option:hover, .analisis-field .custom-dd-option:focus-visible { background: color-mix(in srgb, var(--k) 8%, #fff); }
+    .analisis-field .custom-dd-option.is-selected { background: color-mix(in srgb, var(--k) 14%, #fff); }
+    .analisis-field .custom-dd-option.is-selected::after { color: var(--k); }
+    .stepper { grid-area: 2 / 2; display: flex; align-items: center; gap: 6px; }
+    .analisis-side-card .stepper input[type="number"] { text-align: center; flex: 1; min-width: 0; appearance: textfield; -moz-appearance: textfield; }
+    .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .stepper button { width: 30px; height: 30px; border: 0; border-radius: 9px; cursor: pointer; font-size: 18px; color: var(--k); background: color-mix(in srgb, var(--k) 11%, #fff); }
+    .stepper button:hover { background: var(--k); color: #fff; }
+    .stepper button:active { scale: .9; }
+  </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="./tema.css">
+<script src="./tema.js" defer></script>
+<style id="gaya-layar-penuh">
+  /* ===== Mode Input Layar Penuh: hanya tabel + tombol Simpan & Keluar ===== */
+  .fs-bar { display: none; }
+  .app-btn.btn-layar-penuh { --c: #7c3aed; }
+  body.fs-input { overflow: hidden; background: #ffffff; height: 100vh; height: 100dvh; }
+  body.fs-input .analisis-wrap { max-width: none; width: 100%; height: 100vh; height: 100dvh; padding: 0; margin: 0; }
+  body.fs-input .analisis-sheet {
+    height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+    border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0;
+  }
+  body.fs-input .analisis-toolbar,
+  body.fs-input .kop-wrap,
+  body.fs-input .info-grid,
+  body.fs-input .ttd-grid { display: none !important; }
+  body.fs-input .table-wrap {
+    flex: 1 1 auto; min-height: 0; max-height: none; margin: 0;
+    border-radius: 0; border-width: 1px 0 0 0;
+  }
+  body.fs-input .mobile-arrow-bar { flex: 0 0 auto; }
+  body.fs-input .fs-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto;
+    padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top));
+    background: linear-gradient(120deg, #0f766e, #14b8a6); color: #ffffff;
+  }
+  .fs-judul { min-width: 0; flex: 1; font-size: 13px; font-weight: 700; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fs-aksi { display: flex; gap: 8px; flex-shrink: 0; }
+  .fs-btn { height: 38px; padding: 0 18px; border-radius: 10px; border: 1px solid transparent; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .fs-simpan { background: #ea6a12; color: #ffffff; }
+  .fs-keluar { background: rgba(255, 255, 255, 0.16); color: #ffffff; border-color: rgba(255, 255, 255, 0.7); }
+  .fs-btn:disabled { opacity: .45; cursor: not-allowed; }
+  @media (max-width: 420px) {
+    .analisis-btn-group .app-ico { width: 46px; height: 46px; border-radius: 14px; }
+    .analisis-btn-group .app-ico svg { width: 24px; height: 24px; }
+    .fs-btn { padding: 0 14px; }
+  }
+  @media (max-width: 600px) {
+    body.fs-input .fs-bar { flex-wrap: wrap; gap: 6px; }
+    body.fs-input .fs-judul { flex: 1 1 100%; white-space: normal; font-size: 12px; }
+    body.fs-input .fs-aksi { width: 100%; }
+    body.fs-input .fs-btn { flex: 1; }
+    body.fs-input table.main-table { --no-w: 28px; --nama-w: 112px; }
+  }
+  @media print { .fs-bar { display: none !important; } }
+</style>
+</head>
+<body>
+  <div class="cursor-callout-notif no-print" id="cursorCalloutSkorMax" role="tooltip"></div>
+
+  <div class="analisis-popup-toast no-print" id="popupNotifAnalisis" role="alert" aria-live="assertive">
+    <span id="popupNotifTeks"></span>
+    <button type="button" class="analisis-popup-close" id="btnTutupPopupNotif" aria-label="Tutup notifikasi">&times;</button>
+  </div>
+
+  <!-- KARTU KONFIRMASI DOWNLOAD EXCEL -->
+  <div class="excel-confirm-backdrop no-print" id="excelConfirmModal" role="dialog" aria-modal="true" aria-labelledby="excelConfirmTitle">
+    <div class="excel-confirm-card">
+      <div class="excel-confirm-head">
+        <div class="excel-confirm-icon">XLSX</div>
+        <div>
+          <h3 class="excel-confirm-title" id="excelConfirmTitle">Konfirmasi Download Excel</h3>
+          <p class="excel-confirm-sub">Apakah Anda ingin mengunduh hasil analisis dalam format Excel (.xlsx) yang meniru format cetak PDF?</p>
+        </div>
+      </div>
+      <div class="excel-confirm-meta">
+        <div class="excel-confirm-row">
+          <span class="excel-confirm-key">Madrasah / Kelas</span>
+          <span class="excel-confirm-val" id="excelMetaKelas">-</span>
+        </div>
+        <div class="excel-confirm-row">
+          <span class="excel-confirm-key">Mata Pelajaran</span>
+          <span class="excel-confirm-val" id="excelMetaMapel">-</span>
+        </div>
+        <div class="excel-confirm-row">
+          <span class="excel-confirm-key">Jenis Analisis</span>
+          <span class="excel-confirm-val" id="excelMetaJenis">-</span>
+        </div>
+        <div class="excel-confirm-row">
+          <span class="excel-confirm-key">Nama File</span>
+          <span class="excel-confirm-val" id="excelMetaFile">-</span>
+        </div>
+      </div>
+      <div class="excel-confirm-actions">
+        <button type="button" class="excel-btn-cancel" id="btnBatalDownloadExcel">Batal</button>
+        <button type="button" class="excel-btn-confirm" id="btnYaDownloadExcel">Ya, Download Excel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="analisis-wrap">
+    <div class="analisis-sheet" id="sheetAnalisis">
+      <div class="fs-bar no-print" id="fsBar">
+        <div class="fs-judul" id="fsJudul"></div>
+        <div class="fs-aksi">
+          <button type="button" class="fs-btn fs-simpan" id="fsSimpan">Simpan</button>
+          <button type="button" class="fs-btn fs-keluar" id="fsKeluar">Keluar</button>
+        </div>
+      </div>
+      <div class="analisis-toolbar no-print">
+        <div class="analisis-sides-grid">
+          <div class="analisis-side-card">
+            <div class="analisis-field f-kelas">
+              <label for="pilihKelasAnalisis">Kelas</label>
+              <select id="pilihKelasAnalisis" class="native-select-hidden"></select>
+              <div class="custom-dd" data-dd-type="kelas" data-select-id="pilihKelasAnalisis">
+                <button type="button" class="custom-dd-trigger" aria-expanded="false">
+                  <span class="custom-dd-left">
+                    <span class="custom-dd-dot"></span>
+                    <span class="custom-dd-value">-- Pilih Kelas --</span>
+                  </span>
+                  <span class="custom-dd-arrow">▼</span>
+                </button>
+                <div class="custom-dd-menu" role="listbox"></div>
+              </div>
+            </div>
+
+            <div class="analisis-field f-mapel">
+              <label for="pilihMapelAnalisis">Mata Pelajaran</label>
+              <select id="pilihMapelAnalisis" class="native-select-hidden"></select>
+              <div class="custom-dd" data-dd-type="mapel" data-select-id="pilihMapelAnalisis">
+                <button type="button" class="custom-dd-trigger" aria-expanded="false">
+                  <span class="custom-dd-left">
+                    <span class="custom-dd-dot"></span>
+                    <span class="custom-dd-value">-- Pilih Mata Pelajaran --</span>
+                  </span>
+                  <span class="custom-dd-arrow">▼</span>
+                </button>
+                <div class="custom-dd-menu" role="listbox"></div>
+              </div>
+            </div>
+
+            <div class="analisis-field f-jenis">
+              <label for="pilihJenisAnalisis">Jenis Analisis (Sumatif)</label>
+              <select id="pilihJenisAnalisis" class="native-select-hidden"></select>
+              <div class="custom-dd" data-dd-type="jenis" data-select-id="pilihJenisAnalisis">
+                <button type="button" class="custom-dd-trigger" aria-expanded="false">
+                  <span class="custom-dd-left">
+                    <span class="custom-dd-dot"></span>
+                    <span class="custom-dd-value">SUMATIF AKHIR SEMESTER</span>
+                  </span>
+                  <span class="custom-dd-arrow">▼</span>
+                </button>
+                <div class="custom-dd-menu" role="listbox"></div>
+              </div>
+            </div>
+
+            <div class="analisis-field f-soal" id="fieldJumlahSoalStandar">
+              <label for="inputJumlahSoal">Jumlah Soal</label>
+              <input type="number" id="inputJumlahSoal" min="1" max="50" value="10" />
+            </div>
+
+            <div class="analisis-field f-pg" id="fieldJumlahPG" style="display:none;">
+              <label for="inputJumlahPG">Soal PG</label>
+              <input type="number" id="inputJumlahPG" min="0" max="50" value="10" />
+            </div>
+
+            <div class="analisis-field f-esai" id="fieldJumlahEsai" style="display:none;">
+              <label for="inputJumlahEsai">Soal Esai</label>
+              <input type="number" id="inputJumlahEsai" min="0" max="20" value="5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="analisis-toolbar-actions">
+          <div class="analisis-btn-group">
+            <button type="button" class="app-btn" id="btnSimpanAnalisis" data-tip="Simpan nilai" aria-label="Simpan nilai" style="--c:#ea6a12"><span class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.500h-.5a4.500 4.500 0 0 1-.6-8.960A6.200 6.200 0 0 1 18 8.600a5 5 0 0 1-.5 9.900H17"/><g class="g-naik"><path d="M12 21v-9M8.500 15.500 12 12l3.500 3.500"/></g></svg></span><span>Simpan</span></button>
+            <button type="button" class="app-btn" id="btnHapusNilaiAnalisis" data-tip="Hapus nilai" aria-label="Hapus nilai" style="--c:#dc2643"><span class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="g-tutup"><path d="M4 7h16M9 7V4.500h6V7"/></g><path d="M6 7l1 12.500a1.600 1.600 0 0 0 1.600 1.500h6.800a1.600 1.600 0 0 0 1.600-1.500L18 7M10 11v6M14 11v6"/></svg></span><span>Hapus Nilai</span></button>
+            <button type="button" class="app-btn" id="btnCetakAnalisis" data-tip="Cetak analisis" aria-label="Cetak analisis" style="--c:#2563eb"><span class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M17 11h.01"/><g class="g-naik"><path d="M7 14h10v7H7z"/></g></svg></span><span>Cetak</span></button>
+            <button type="button" class="app-btn" id="btnDownloadExcel" data-tip="Download Excel" aria-label="Download Excel" style="--c:#08875a"><span class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/><g class="g-naik"><path d="M12 10.500v7M9 14.800l3 3 3-3"/></g></svg></span><span>Excel</span></button>
+            <button type="button" class="app-btn btn-layar-penuh" id="btnLayarPenuh" data-tip="Input layar penuh" aria-label="Input layar penuh"><span class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span>Layar Penuh</span></button>
+          </div>
+          <div class="analisis-status" id="statusAnalisis" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="kop-wrap">
+        <img src="./logoaser.jpg" alt="Logo" class="kop-logo" id="kopLogo" crossorigin="anonymous" />
+        <div class="kop-text">
+          <h1 id="kopJudul">ANALISIS ASESMEN SUMATIF AKHIR SEMESTER GANJIL</h1>
+          <h2 id="kopMadrasah">MA. AS'ADIYAH PATTIRO</h2>
+          <p id="kopAlamat">[ALAMAT LENGKAP MADRASAH AS'ADIYAH PATTIRO]</p>
+        </div>
+        <div class="kop-spacer" aria-hidden="true"></div>
+      </div>
+
+      <div class="info-grid">
+        <table class="info-table">
+          <tr>
+            <td class="info-label">MATA PELAJARAN</td>
+            <td class="info-sep">:</td>
+            <td class="info-val" id="dispMapel">-</td>
+          </tr>
+          <tr>
+            <td class="info-label">KELAS / SEMESTER</td>
+            <td class="info-sep">:</td>
+            <td class="info-val" id="dispKelasSemester">-</td>
+          </tr>
+          <tr>
+            <td class="info-label">TAHUN PELAJARAN</td>
+            <td class="info-sep">:</td>
+            <td class="info-val" id="dispTP">-</td>
+          </tr>
+        </table>
+
+        <table class="info-table">
+          <tr>
+            <td class="info-label">JUMLAH SOAL</td>
+            <td class="info-sep">:</td>
+            <td class="info-val">
+              <span id="dispJmlSoal">10</span>
+              <span id="dispBentukSoal" style="margin-left: 10px;">Essay</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="info-label">JUMLAH PESERTA</td>
+            <td class="info-sep">:</td>
+            <td class="info-val" id="dispJmlPeserta">0</td>
+          </tr>
+          <tr>
+            <td class="info-label">KKM</td>
+            <td class="info-sep">:</td>
+            <td class="info-val" id="dispKKM">70</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="mobile-arrow-bar no-print" id="mobileArrowBar" aria-label="Navigasi kolom skor">
+        <span class="mobile-arrow-info" id="mobileArrowInfo">Kolom aktif</span>
+        <div class="mobile-arrow-btns">
+          <button type="button" class="mobile-arrow-btn" id="btnNavLeft" title="Kiri">&larr;</button>
+          <button type="button" class="mobile-arrow-btn" id="btnNavUp" title="Atas">&uarr;</button>
+          <button type="button" class="mobile-arrow-btn" id="btnNavDown" title="Bawah">&darr;</button>
+          <button type="button" class="mobile-arrow-btn" id="btnNavRight" title="Kanan">&rarr;</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="tableWrap">
+        <table class="main-table" id="tabelAnalisis">
+          <thead id="theadAnalisis"></thead>
+          <tbody id="tbodyAnalisis"></tbody>
+        </table>
+      </div>
+
+      <div class="ttd-grid">
+        <div class="ttd-box">
+          <div>Mengetahui,</div>
+          <div>Kepala Madrasah</div>
+          <div class="ttd-space"></div>
+          <div>
+            <input type="text" class="ttd-input ttd-input-bold" id="ttdKepsek" placeholder="Nama Kepala Madrasah" autocomplete="off" spellcheck="false" />
+            <span class="print-mirror-text" id="mirrorTtdKepsek" style="font-weight:700;"></span>
+          </div>
+          <div class="ttd-nip-line">
+            <span class="ttd-nip-label">NIP :</span>
+            <input type="text" class="ttd-input" id="ttdNipKepsek" placeholder="" autocomplete="off" spellcheck="false" />
+            <span class="print-mirror-text" id="mirrorTtdNipKepsek"></span>
+          </div>
+        </div>
+        <div class="ttd-box ttd-box-right">
+          <div>
+            <input type="text" class="ttd-input" id="ttdTanggal" placeholder="Pattiro, Tanggal Bulan Tahun" autocomplete="off" spellcheck="false" />
+            <span class="print-mirror-text" id="mirrorTtdTanggal"></span>
+          </div>
+          <div>Guru Bidang Studi</div>
+          <div class="ttd-space"></div>
+          <div>
+            <input type="text" class="ttd-input ttd-input-bold" id="ttdGuru" placeholder="Nama Guru Bidang Studi" autocomplete="off" spellcheck="false" />
+            <span class="print-mirror-text" id="mirrorTtdGuru" style="font-weight:700;"></span>
+          </div>
+          <div class="ttd-nip-line">
+            <span class="ttd-nip-label">NIP :</span>
+            <input type="text" class="ttd-input" id="ttdNipGuru" placeholder="" autocomplete="off" spellcheck="false" />
+            <span class="print-mirror-text" id="mirrorTtdNipGuru"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DB_KEY = "db_nilai_pattiro_v4";
+      const PILIHAN_KEY = "analisis_pilihan_aktif_v1";
+      const LAST_SESSION_KEY = "analisis_sesi_terakhir_v1";
+      const GURU_LAST_KEY = "analisis_pilihan_guru_terakhir_v1";
+      const GURU_MAPEL_SYNC_KEY = "analisis_guru_mapel_sync_v1";
+      const PESAN_SKOR_MAX_KOSONG = "Silahkan isi skor maksimum anda lebih dahulu";
+
+      const OPSI_SUMATIF = [
+        "SUMATIF 1",
+        "SUMATIF 2",
+        "SUMATIF 3",
+        "SUMATIF 4",
+        "SUMATIF AKHIR SEMESTER"
+      ];
+
+      const SEMUA_JENIS_ANALISIS = [
+        ...OPSI_SUMATIF,
+        "PILIHAN GANDA + ESAI"
+      ];
+
+      const NAMA_MADRASAH = {
+        MA: "MA. AS'ADIYAH PATTIRO",
+        MTs: "MTs. AS'ADIYAH PATTIRO"
+      };
+
+      const ALAMAT_MADRASAH = {
+        MA: "[ALAMAT LENGKAP MADRASAH AS'ADIYAH PATTIRO]",
+        MTs: "[ALAMAT LENGKAP MADRASAH AS'ADIYAH PATTIRO]"
+      };
+
+      const KAMAD_MADRASAH = {
+        MA: {
+          namaKepsek: "ANDI ARIFUDDIN NOWA, S.Sos",
+          nipKepsek: ""
+        },
+        MTs: {
+          namaKepsek: "Hj.NAJDIAH. S.Ag, S.Pd.I",
+          nipKepsek: "197106262007102002"
+        }
+      };
+
+      const KELAS_FALLBACK = {
+        MA: [],
+        MTs: []
+      };
+
+      const PALET_PILIHAN = [
+        { bg: "#bbf7d0", color: "#064e3b" },
+        { bg: "#99f6e4", color: "#134e4a" },
+        { bg: "#fed7aa", color: "#7c2d12" },
+        { bg: "#bae6fd", color: "#0c4a6e" },
+        { bg: "#fde68a", color: "#78350f" },
+        { bg: "#ddd6fe", color: "#4c1d95" },
+        { bg: "#fbcfe8", color: "#831843" },
+        { bg: "#c7d2fe", color: "#312e81" }
+      ];
+
+      const SAMPLE_EXCEL = {
+        siswa: [
+          "Ainun Nur Afika", "Akramunisa", "Andi Syahril Reski", "Asril Irham",
+          "Husnul Khatima", "Marwani", "Nursisa", "Reski Amalia",
+          "Riska Awalia", "Sofia Annadira", "Sudarmi", "Syarif Hidayat",
+          "Taufik Hidayah", "Zelviana"
+        ]
+      };
+
+      let ctx = {
+        tingkatan: "MA",
+        tp: "2026/2027",
+        semester: "GANJIL",
+        kelas: "",
+        mapel: "",
+        jenisAnalisis: "SUMATIF AKHIR SEMESTER",
+        modePGESAI: false,
+        jumlahPG: 10,
+        jumlahEsai: 5,
+        pgesaiItems: [],
+        jumlahSoal: 10,
+        bentukSoal: "Essay",
+        kkm: 70,
+        siswaList: [],
+        maxPerSoal: [],
+        skorSiswa: {},
+        bentukRemedi: "",
+        namaGuru: "",
+        nipGuru: "",
+        namaKepsek: "",
+        nipKepsek: "",
+        tempatTanggalBulan: "",
+        modeSimulasi: false
+      };
+
+      let activeCellEl = null;
+      let isKeyboardOpen = false;
+      let isEditingTtd = false;
+      let saveTimer = null;
+      let popupTimer = null;
+      let cursorCalloutTimer = null;
+      const byId = id => document.getElementById(id);
+
+      function isLandscapeModeAktif() {
+        return Boolean(ctx.modePGESAI || String(ctx.jenisAnalisis || "").trim().toUpperCase() === "PILIHAN GANDA + ESAI");
+      }
+
+      function sinkronkanOrientasiCetak() {
+        const isLand = isLandscapeModeAktif();
+        document.body.classList.toggle("print-landscape-pg-esai", isLand);
+        const dynStyle = byId("dynamicPrintStyle");
+        if (dynStyle) {
+          dynStyle.textContent = isLand
+            ? `@page { size: 330mm 216mm landscape; margin: 6mm 8mm 6mm 9mm; }`
+            : `@page { size: 216mm 330mm portrait; margin: 7mm 8mm 7mm 9mm; }`;
+        }
+      }
+
+      function fmt(num) {
+        if (isNaN(num) || !isFinite(num)) return "0";
+        return String(Math.round(num));
+      }
+
+      function normalisasiTingkatan(val) {
+        const s = String(val || "").trim().toLowerCase();
+        if (s.includes("mts") || s === "tsanawiyah") return "MTs";
+        if (s.includes("ma") || s === "aliyah") return "MA";
+        return String(val || "MA").trim();
+      }
+
+      function normalisasiSemester(val) {
+        const s = String(val || "GANJIL").trim().toUpperCase();
+        return s.includes("GENAP") ? "GENAP" : "GANJIL";
+      }
+
+      function bersihkanTeksKosong(val) {
+        const s = String(val ?? "").replace(/\u00a0/g, " ").trim();
+        if (!s || s === "-" || /^\.+$/.test(s) || /^\(?\s*\.{3,}\s*\)?$/.test(s)) {
+          return "";
+        }
+        return s;
+      }
+
+      function getKamadBawaanTingkatan(tingkatanVal) {
+        const t = normalisasiTingkatan(tingkatanVal || ctx.tingkatan);
+        const cfg = KAMAD_MADRASAH[t] || KAMAD_MADRASAH.MA, bawaan = cfg.namaKepsek;
+        let map = {};
+        try { map = JSON.parse(localStorage.getItem(DB_KEY) || "{}").analisis || {}; } catch (_) {}
+const semua=Object.entries(map||{}).filter(([k,v])=>k.startsWith(t+"__")&&v&&String(v.namaKepsek||"").replace(/[.\-_…\s]/g,""))
+  .map(([,v])=>({n:String(v.namaKepsek).trim(),p:String(v.nipKepsek||"").trim(),at:v.kamadAt||"",u:v.updatedAt||""}));
+semua.sort((a,b)=>b.at.localeCompare(a.at)||(a.n===bawaan)-(b.n===bawaan)||b.u.localeCompare(a.u));
+        const k = semua[0] || { n: cfg.namaKepsek, p: cfg.nipKepsek, at: "" };
+        return { namaKepsek: k.n, nipKepsek: k.p, kamadAt: k.at };
+      }
+
+      function getMapelSyncKey() {
+        return `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}`;
+      }
+
+      function bacaGuruMapelSyncCache() {
+        if (!ctx.kelas || !ctx.mapel) return { namaGuru: "", nipGuru: "", updatedAt: 0 };
+        const key = getMapelSyncKey();
+        try {
+          const store = JSON.parse(localStorage.getItem(GURU_MAPEL_SYNC_KEY) || "{}");
+          const item = store?.[key];
+          if (item && typeof item === "object") {
+            return {
+              namaGuru: bersihkanTeksKosong(item.namaGuru),
+              nipGuru: bersihkanTeksKosong(item.nipGuru),
+              updatedAt: Number(item.updatedAt || 0)
+            };
+          }
+        } catch (_) {}
+        return { namaGuru: "", nipGuru: "", updatedAt: 0 };
+      }
+
+      function simpanGuruMapelSyncCache(namaGuru, nipGuru) {
+        if (!ctx.kelas || !ctx.mapel) return;
+        const cleanNama = bersihkanTeksKosong(namaGuru);
+        const cleanNip = bersihkanTeksKosong(nipGuru);
+        const key = getMapelSyncKey();
+        try {
+          const store = JSON.parse(localStorage.getItem(GURU_MAPEL_SYNC_KEY) || "{}");
+          const prev = store?.[key] || {};
+          store[key] = {
+            namaGuru: cleanNama || bersihkanTeksKosong(prev.namaGuru) || "",
+            nipGuru: cleanNip || bersihkanTeksKosong(prev.nipGuru) || "",
+            updatedAt: Date.now()
+          };
+          localStorage.setItem(GURU_MAPEL_SYNC_KEY, JSON.stringify(store));
+        } catch (_) {}
+      }
+
+      function cariGuruMapelTersimpan(db) {
+        const syncCache = bacaGuruMapelSyncCache();
+        let namaGuru = syncCache.namaGuru;
+        let nipGuru = syncCache.nipGuru;
+        let latestTime = syncCache.updatedAt;
+
+        const mapAnalisis = db?.analisis || {};
+        if (!ctx.kelas || !ctx.mapel) return { namaGuru, nipGuru };
+
+        const urutanCek = [
+          ctx.jenisAnalisis,
+          ...SEMUA_JENIS_ANALISIS
+        ].filter(Boolean);
+
+        for (const jenis of urutanCek) {
+          const k = `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}__${jenis}`;
+          const item = mapAnalisis[k];
+          if (!item) continue;
+          const itemTime = Date.parse(item.updatedAt || 0) || 0;
+          const itemNama = bersihkanTeksKosong(item.namaGuru);
+          const itemNip = bersihkanTeksKosong(item.nipGuru);
+
+          if (!namaGuru && itemNama) {
+            namaGuru = itemNama;
+            latestTime = Math.max(latestTime, itemTime);
+          } else if (itemNama && itemTime > latestTime) {
+            namaGuru = itemNama;
+            latestTime = itemTime;
+          }
+
+          if (!nipGuru && itemNip) {
+            nipGuru = itemNip;
+          } else if (itemNip && itemTime >= latestTime) {
+            nipGuru = itemNip;
+          }
+        }
+
+        if (!namaGuru || !nipGuru) {
+          const legacyKey = `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}`;
+          const leg = mapAnalisis[legacyKey];
+          if (leg) {
+            if (!namaGuru) namaGuru = bersihkanTeksKosong(leg.namaGuru);
+            if (!nipGuru) nipGuru = bersihkanTeksKosong(leg.nipGuru);
+          }
+        }
+
+        return { namaGuru, nipGuru };
+      }
+
+      function sinkronkanGuruKeSemuaJenisMapel(db, namaGuru, nipGuru) {
+        if (!db || !db.analisis || !ctx.kelas || !ctx.mapel) return;
+        const cleanNama = bersihkanTeksKosong(namaGuru);
+        const cleanNip = bersihkanTeksKosong(nipGuru);
+        simpanGuruMapelSyncCache(cleanNama, cleanNip);
+
+        const nowIso = new Date().toISOString();
+        SEMUA_JENIS_ANALISIS.forEach(jenis => {
+          const k = `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}__${jenis}`;
+          if (k === getAnalisisKey()) return;
+          if (!db.analisis[k]) {
+            db.analisis[k] = {
+              jenisAnalisis: jenis,
+              namaGuru: cleanNama,
+              nipGuru: cleanNip,
+              updatedAt: nowIso
+            };
+          } else {
+            db.analisis[k].namaGuru = cleanNama;
+            db.analisis[k].nipGuru = cleanNip;
+            db.analisis[k].updatedAt = nowIso;
+          }
+        });
+      }
+
+      function parseAngkaManual(rawStr) {
+        const clean = String(rawStr ?? "").replace(",", ".").replace(/[^0-9.]/g, "").trim();
+        if (clean === "" || clean === ".") return null;
+        const num = Number(clean);
+        return Number.isNaN(num) ? null : num;
+      }
+
+      function bolehPakaiPGESAI(kelasStr) {
+        const k = String(kelasStr || "").trim().toUpperCase();
+        if (!k) return false;
+        if (k === "XII" || k.startsWith("XII.") || k.startsWith("XII ") || k.includes(" XII")) return true;
+        if (k === "IX" || k.startsWith("IX.") || k.startsWith("IX ") || k.includes(" IX")) return true;
+        return false;
+      }
+
+      function getPeriodeKey() {
+        return `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}`;
+      }
+
+      function getTingkatanTpKey() {
+        return `${ctx.tingkatan}__${ctx.tp}`;
+      }
+
+      window.kunciAnalisis = () => getAnalisisKey();
+      function getAnalisisKey() {
+        return `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}__${ctx.jenisAnalisis}`;
+      }
+
+      function cariCocokDalamDaftar(daftar, target) {
+        if (!Array.isArray(daftar) || !daftar.length || !target) return "";
+        const exact = daftar.find(item => item === target);
+        if (exact) return exact;
+        const tNorm = String(target).trim().toLowerCase().replace(/\s+/g, "");
+        const looseMatch = daftar.find(item => String(item).trim().toLowerCase().replace(/\s+/g, "") === tNorm);
+        return looseMatch || "";
+      }
+
+      function bacaPilihanTersimpan() {
+        try {
+          let guruLast = null;
+          let lastSession = null;
+          let sessionStore = null;
+          const store = JSON.parse(localStorage.getItem(PILIHAN_KEY) || "{}");
+          try { guruLast = JSON.parse(localStorage.getItem(GURU_LAST_KEY) || "null"); } catch (_) {}
+          try { lastSession = JSON.parse(localStorage.getItem(LAST_SESSION_KEY) || "null"); } catch (_) {}
+          try { sessionStore = JSON.parse(sessionStorage.getItem(GURU_LAST_KEY) || "null"); } catch (_) {}
+
+          const pKey = getPeriodeKey();
+          const tKey = getTingkatanTpKey();
+          const byPeriode = store[pKey] && typeof store[pKey] === "object" ? store[pKey] : null;
+          const byTingkatanTp = store[tKey] && typeof store[tKey] === "object" ? store[tKey] : null;
+          const byTingkatan = store[ctx.tingkatan] && typeof store[ctx.tingkatan] === "object" ? store[ctx.tingkatan] : null;
+          const lastAny = store._lastAny && typeof store._lastAny === "object" ? store._lastAny : null;
+
+          const pick = [sessionStore, guruLast, lastSession, byPeriode, byTingkatanTp, byTingkatan, lastAny];
+
+          const kelas = pick.map(x => x && x.kelas).find(v => typeof v === "string" && v.trim()) || "";
+          const mapel = pick.map(x => x && x.mapel).find(v => typeof v === "string" && v.trim()) || "";
+          const jenisAnalisis = pick.map(x => x && x.jenisAnalisis).find(v => typeof v === "string" && v.trim()) || "";
+
+          return { kelas, mapel, jenisAnalisis };
+        } catch (_) {
+          return { kelas: "", mapel: "", jenisAnalisis: "" };
+        }
+      }
+
+      function simpanPilihanAktifKeLocal(overrides = {}) {
+        try {
+          const prev = bacaPilihanTersimpan();
+          const kelasVal = overrides.kelas !== undefined
+            ? overrides.kelas
+            : (byId("pilihKelasAnalisis")?.value || ctx.kelas || prev.kelas || "");
+          const mapelVal = overrides.mapel !== undefined
+            ? overrides.mapel
+            : (byId("pilihMapelAnalisis")?.value || ctx.mapel || prev.mapel || "");
+          const jenisVal = overrides.jenisAnalisis !== undefined
+            ? overrides.jenisAnalisis
+            : (byId("pilihJenisAnalisis")?.value || ctx.jenisAnalisis || prev.jenisAnalisis || "SUMATIF AKHIR SEMESTER");
+
+          const entry = {
+            kelas: kelasVal,
+            mapel: mapelVal,
+            jenisAnalisis: jenisVal,
+            tingkatan: ctx.tingkatan,
+            tp: ctx.tp,
+            semester: ctx.semester,
+            updatedAt: Date.now()
+          };
+
+          localStorage.setItem(GURU_LAST_KEY, JSON.stringify(entry));
+          localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(entry));
+          try { sessionStorage.setItem(GURU_LAST_KEY, JSON.stringify(entry)); } catch (_) {}
+
+          const pChoice = JSON.parse(localStorage.getItem(PILIHAN_KEY) || "{}");
+          pChoice[getPeriodeKey()] = entry;
+          pChoice[getTingkatanTpKey()] = entry;
+          pChoice[ctx.tingkatan] = entry;
+          pChoice._lastAny = entry;
+          localStorage.setItem(PILIHAN_KEY, JSON.stringify(pChoice));
+        } catch (_) {}
+      }
+
+      function cariDataAnalisisTersimpan(db) {
+        const mapAnalisis = db?.analisis || {};
+        const primaryKey = getAnalisisKey();
+        if (mapAnalisis[primaryKey]) return mapAnalisis[primaryKey];
+        const legacyKey = `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}`;
+        if (mapAnalisis[legacyKey] && (ctx.jenisAnalisis === "SUMATIF AKHIR SEMESTER" || ctx.jenisAnalisis === "SUMATIF 1")) {
+          return mapAnalisis[legacyKey];
+        }
+        return null;
+      }
+
+      function setStatus(msg = "", isWarning = false) {
+        const el = byId("statusAnalisis");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.toggle("is-warning", Boolean(isWarning && msg));
+      }
+
+      function showToast(msg, isWarn = false) {
+        const popup = byId("popupNotifAnalisis");
+        const teks = byId("popupNotifTeks");
+        if (!popup || !teks || !msg) return;
+        teks.textContent = msg;
+        popup.classList.toggle("is-info", !isWarn);
+        popup.classList.add("is-show");
+        if (popupTimer) clearTimeout(popupTimer);
+        popupTimer = setTimeout(() => popup.classList.remove("is-show"), 2600);
+      }
+
+      function sembunyikanNotifDepanKursor() {
+        const tip = byId("cursorCalloutSkorMax");
+        if (!tip) return;
+        tip.classList.remove("is-show", "is-flip-left");
+        if (cursorCalloutTimer) clearTimeout(cursorCalloutTimer);
+      }
+
+      function tampilkanNotifDiDepanKursor(targetEl, pointerEvent = null, pesan = PESAN_SKOR_MAX_KOSONG) {
+        const tip = byId("cursorCalloutSkorMax");
+        if (!tip || !targetEl) return;
+        tip.classList.remove("is-flip-left");
+        tip.textContent = pesan;
+        tip.style.left = "0px";
+        tip.style.top = "0px";
+        tip.classList.add("is-show");
+
+        const rect = targetEl.getBoundingClientRect();
+        const tipRect = tip.getBoundingClientRect();
+        const vw = window.innerWidth || 1024;
+        const vh = window.innerHeight || 768;
+
+        const anchorX = pointerEvent && typeof pointerEvent.clientX === "number" && pointerEvent.clientX > 0
+          ? pointerEvent.clientX : rect.right;
+        const anchorY = pointerEvent && typeof pointerEvent.clientY === "number" && pointerEvent.clientY > 0
+          ? pointerEvent.clientY : (rect.top + rect.height / 2);
+
+        const gap = 10;
+        let left = anchorX + gap;
+        let flipLeft = false;
+        if (left + tipRect.width > vw - 10) {
+          left = Math.max(10, Math.min(anchorX, rect.left) - tipRect.width - gap);
+          flipLeft = true;
+        }
+        let top = anchorY - tipRect.height / 2;
+        if (top < 8) top = 8;
+        if (top + tipRect.height > vh - 8) top = Math.max(8, vh - tipRect.height - 8);
+
+        tip.classList.toggle("is-flip-left", flipLeft);
+        tip.style.left = `${Math.round(left)}px`;
+        tip.style.top = `${Math.round(top)}px`;
+
+        if (cursorCalloutTimer) clearTimeout(cursorCalloutTimer);
+        cursorCalloutTimer = setTimeout(sembunyikanNotifDepanKursor, 2600);
+      }
+
+      function pertahankanKursorDanKeyboard(el) {
+        if (!el) return;
+        activeCellEl = el;
+        isKeyboardOpen = true;
+        sorotSelAktif(el);
+        try {
+          if (document.activeElement !== el) {
+            el.focus({ preventScroll: true });
+          }
+          const len = String(el.value ?? "").length;
+          el.setSelectionRange(len, len);
+        } catch (_) {}
+      }
+
+      function sorotSelAktif(el) {
+        document.querySelectorAll(".cell-input.is-cursor-active, .cell-max-input.is-cursor-active").forEach(x => {
+          if (x !== el) x.classList.remove("is-cursor-active");
+        });
+        document.querySelectorAll("tbody tr.is-active-row").forEach(tr => tr.classList.remove("is-active-row"));
+
+        if (el) {
+          el.classList.add("is-cursor-active");
+          const tr = el.closest("tr[data-row-s]");
+          if (tr) tr.classList.add("is-active-row");
+        }
+      }
+
+      function punyaSkorMaksimumValid(qIdx) {
+        const inpMax = document.querySelector(`.cell-max-input[data-max-q="${qIdx}"]`);
+        if (inpMax) {
+          const num = parseAngkaManual(inpMax.value);
+          return num !== null && num > 0;
+        }
+        const val = ctx.maxPerSoal?.[qIdx];
+        if (val === "" || val === null || val === undefined) return false;
+        const num = Number(val);
+        return !Number.isNaN(num) && num > 0;
+      }
+
+      function sinkronkanStatusSkorMaksimum(perbaruiPesanStatus = true) {
+        const n = Math.max(1, Number(ctx.jumlahSoal) || 1);
+        const soalKosong = [];
+        for (let q = 0; q < n; q++) {
+          const valid = punyaSkorMaksimumValid(q);
+          if (!valid) soalKosong.push(ctx.pgesaiItems[q]?.label || String(q + 1));
+          const maxInp = document.querySelector(`.cell-max-input[data-max-q="${q}"]`);
+          if (maxInp) maxInp.classList.toggle("is-empty-max", !valid);
+          document.querySelectorAll(`.cell-input[data-q="${q}"]`).forEach(sInp => {
+            sInp.classList.toggle("is-locked-max", !valid);
+          });
+        }
+        if (!perbaruiPesanStatus) return;
+        if (soalKosong.length === n) {
+          setStatus(`⚠ ${PESAN_SKOR_MAX_KOSONG}`, true);
+        } else if (soalKosong.length > 0) {
+          setStatus(`⚠ Skor maks soal ${soalKosong.join(", ")} kosong`, true);
+        } else {
+          const st = byId("statusAnalisis");
+          if (st && st.classList.contains("is-warning")) setStatus("", false);
+        }
+      }
+
+      function kirimTinggiFrameKeParent() {
+        if (isKeyboardOpen || isEditingTtd) return;
+        if (!window.parent || window.parent === window) return;
+        try {
+          const sheet = byId("sheetAnalisis");
+          const h = Math.ceil((sheet ? sheet.scrollHeight : document.body.scrollHeight) + 24);
+          window.parent.postMessage({ type: "ANALISIS_RESIZE", height: h }, "*");
+        } catch (_) {}
+      }
+
+      function sinkronkanMirrorCetak() {
+        sinkronkanOrientasiCetak();
+        const pairs = [
+          ["ttdKepsek", "mirrorTtdKepsek"],
+          ["ttdNipKepsek", "mirrorTtdNipKepsek"],
+          ["ttdTanggal", "mirrorTtdTanggal"],
+          ["ttdGuru", "mirrorTtdGuru"],
+          ["ttdNipGuru", "mirrorTtdNipGuru"]
+        ];
+        pairs.forEach(([srcId, dstId]) => {
+          const src = byId(srcId);
+          const dst = byId(dstId);
+          if (src && dst) dst.textContent = src.value || "";
+        });
+
+        document.querySelectorAll(".cell-max-input, .cell-input").forEach(inp => {
+          let mirror = inp.parentElement?.querySelector(".print-mirror-text");
+          if (!mirror && inp.parentElement) {
+            mirror = document.createElement("span");
+            mirror.className = "print-mirror-text";
+            inp.parentElement.appendChild(mirror);
+          }
+          if (mirror) mirror.textContent = inp.value || "";
+        });
+
+        const remInp = byId("inpBentukRemedi");
+        if (remInp) {
+          let remMirror = remInp.parentElement?.querySelector(".print-mirror-text");
+          if (!remMirror && remInp.parentElement) {
+            remMirror = document.createElement("div");
+            remMirror.className = "print-mirror-text";
+            remInp.parentElement.appendChild(remMirror);
+          }
+          if (remMirror) remMirror.textContent = remInp.value || "-";
+        }
+      }
+
+      /* 4 ARAH KURSOR */
+      function isTampilanMobile() {
+        return (window.innerWidth || document.documentElement.clientWidth || 0) <= 900;
+      }
+
+      function updateMobileArrowBar(el) {
+        const bar = byId("mobileArrowBar");
+        const info = byId("mobileArrowInfo");
+        if (!bar || !info) return;
+        const target = el || activeCellEl;
+        if (!target || !isTampilanMobile()) {
+          bar.classList.remove("is-visible");
+          return;
+        }
+        if (target.classList.contains("cell-max-input")) {
+          const q = Number(target.dataset.maxQ) || 0;
+          const label = ctx.pgesaiItems[q]?.label || String(q + 1);
+          info.textContent = `Skor Maks Soal ${label}`;
+        } else if (target.classList.contains("cell-input")) {
+          const s = Number(target.dataset.s) || 0;
+          const q = Number(target.dataset.q) || 0;
+          const nama = ctx.siswaList[s] || `Siswa ${s + 1}`;
+          const label = ctx.pgesaiItems[q]?.label || String(q + 1);
+          info.textContent = `${s + 1}. ${nama} • Soal ${label}`;
+        } else {
+          bar.classList.remove("is-visible");
+          return;
+        }
+        bar.classList.add("is-visible");
+      }
+
+      function getGridInputs() {
+        const tabel = byId("tabelAnalisis");
+        if (!tabel) return [];
+        const rows = [];
+        const maxInputs = Array.from(tabel.querySelectorAll("thead .cell-max-input"));
+        if (maxInputs.length) rows.push(maxInputs);
+        tabel.querySelectorAll("tbody tr[data-row-s]").forEach(tr => {
+          const rInputs = Array.from(tr.querySelectorAll(".cell-input"));
+          if (rInputs.length) rows.push(rInputs);
+        });
+        return rows;
+      }
+
+      function pindahKeArah(dir) {
+        const grid = getGridInputs();
+        if (!grid.length) return;
+        const curr = activeCellEl || document.activeElement;
+        let rIdx = 0, cIdx = 0;
+        let found = false;
+        for (let r = 0; r < grid.length; r++) {
+          const c = grid[r].indexOf(curr);
+          if (c !== -1) { rIdx = r; cIdx = c; found = true; break; }
+        }
+        if (!found) {
+          rIdx = grid.length > 1 ? 1 : 0;
+          cIdx = 0;
+        } else {
+          if (dir === "up") rIdx = Math.max(0, rIdx - 1);
+          else if (dir === "down") rIdx = Math.min(grid.length - 1, rIdx + 1);
+          else if (dir === "left") cIdx = Math.max(0, cIdx - 1);
+          else if (dir === "right") {
+            if (cIdx < grid[rIdx].length - 1) cIdx += 1;
+            else if (rIdx < grid.length - 1) { rIdx += 1; cIdx = 0; }
+          }
+        }
+        const target = grid[rIdx]?.[Math.min(cIdx, grid[rIdx].length - 1)];
+        if (target) {
+          pertahankanKursorDanKeyboard(target);
+          pastikanSelTerlihat(target);
+          updateMobileArrowBar(target);
+          if (target.classList.contains("cell-input")) {
+            const qTarget = Number(target.dataset.q);
+            if (!punyaSkorMaksimumValid(qTarget)) {
+              tampilkanNotifDiDepanKursor(target, null, PESAN_SKOR_MAX_KOSONG);
+            }
+          }
+        }
+      }
+
+      byId("btnNavLeft").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("left"); });
+      byId("btnNavRight").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("right"); });
+      byId("btnNavUp").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("up"); });
+      byId("btnNavDown").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("down"); });
+
+      /* DROPDOWN KUSTOM */
+      function tutupSemuaCustomDropdown(kecualiWrapper = null) {
+        document.querySelectorAll(".custom-dd.is-open").forEach(el => {
+          if (el === kecualiWrapper) return;
+          el.classList.remove("is-open");
+          const trig = el.querySelector(".custom-dd-trigger");
+          if (trig) trig.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      function sinkronkanTampilanCustomDropdown(selectId) {
+        const sel = byId(selectId);
+        const wrapper = document.querySelector(`.custom-dd[data-select-id="${selectId}"]`);
+        if (!sel || !wrapper) return;
+        const valEl = wrapper.querySelector(".custom-dd-value");
+        const dotEl = wrapper.querySelector(".custom-dd-dot");
+        const selectedOption = sel.options[sel.selectedIndex] || null;
+        if (valEl) valEl.textContent = selectedOption ? selectedOption.textContent : "-- Pilih --";
+        if (dotEl) {
+          const idx = Math.max(0, sel.selectedIndex);
+          const palet = PALET_PILIHAN[idx % PALET_PILIHAN.length];
+          dotEl.style.background = palet.color;
+        }
+      }
+
+      function sinkronkanSemuaCustomDropdown() {
+        ["pilihKelasAnalisis", "pilihMapelAnalisis", "pilihJenisAnalisis"].forEach(sinkronkanTampilanCustomDropdown);
+      }
+
+      function isiOpsiMenuCustomDropdown(wrapper) {
+        if (!wrapper) return;
+        const selectId = wrapper.dataset.selectId;
+        const sel = byId(selectId);
+        const menu = wrapper.querySelector(".custom-dd-menu");
+        if (!sel || !menu) return;
+        menu.innerHTML = "";
+        Array.from(sel.options).forEach((opt, idx) => {
+          const palet = PALET_PILIHAN[idx % PALET_PILIHAN.length];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `custom-dd-option${opt.value === sel.value ? " is-selected" : ""}`;
+          btn.dataset.value = opt.value;
+          btn.style.setProperty("--dot", palet.color);
+          btn.setAttribute("role", "option");
+          btn.setAttribute("aria-selected", opt.value === sel.value);
+          btn.textContent = opt.textContent;
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            sel.value = this.dataset.value;
+            sinkronkanTampilanCustomDropdown(selectId);
+            tutupSemuaCustomDropdown();
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+          });
+          menu.appendChild(btn);
+        });
+        if (sel.options.length > 6) {
+          const cari = document.createElement("input");
+          cari.type = "search";
+          cari.className = "custom-dd-search";
+          cari.placeholder = "Cari…";
+          cari.addEventListener("input", () => {
+            const kata = cari.value.toLowerCase();
+            menu.querySelectorAll(".custom-dd-option").forEach(o => {
+              o.hidden = !o.textContent.toLowerCase().includes(kata);
+            });
+          });
+          menu.prepend(cari);
+        }
+      }
+
+      /* Navigasi dropdown dengan keyboard */
+      document.querySelectorAll(".custom-dd").forEach(wrapper => {
+        wrapper.addEventListener("keydown", e => {
+          const trig = wrapper.querySelector(".custom-dd-trigger");
+          if (e.key === "Escape") { tutupSemuaCustomDropdown(); trig.focus(); return; }
+          if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+          e.preventDefault();
+          if (!wrapper.classList.contains("is-open")) trig.click();
+          const daftar = [...wrapper.querySelectorAll(".custom-dd-option:not([hidden])")];
+          if (!daftar.length) return;
+          const i = daftar.indexOf(document.activeElement);
+          const arah = e.key === "ArrowDown" ? 1 : -1;
+          daftar[i < 0 ? 0 : (i + arah + daftar.length) % daftar.length].focus();
+        });
+      });
+
+      document.querySelectorAll(".custom-dd").forEach(wrapper => {
+        const trig = wrapper.querySelector(".custom-dd-trigger");
+        if (trig) {
+          trig.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const akanBuka = !wrapper.classList.contains("is-open");
+            tutupSemuaCustomDropdown(wrapper);
+            if (akanBuka) {
+              isiOpsiMenuCustomDropdown(wrapper);
+              wrapper.classList.add("is-open");
+              trig.setAttribute("aria-expanded", "true");
+            } else {
+              wrapper.classList.remove("is-open");
+              trig.setAttribute("aria-expanded", "false");
+            }
+          });
+        }
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".custom-dd")) tutupSemuaCustomDropdown();
+        if (!e.target.closest("#cursorCalloutSkorMax") && !e.target.closest(".cell-input")) {
+          sembunyikanNotifDepanKursor();
+        }
+      });
+
+      /* KONTEKS & DATABASE */
+      function bacaKonteksDariParent() {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document) {
+            const pDoc = window.parent.document;
+            const t = pDoc.getElementById("globalTingkatan")?.value;
+            const tp = pDoc.getElementById("globalTP")?.value;
+            const s = pDoc.getElementById("globalSemester")?.value;
+            if (t && String(t).trim()) ctx.tingkatan = normalisasiTingkatan(t);
+            if (tp && String(tp).trim()) ctx.tp = String(tp).trim();
+            if (s && String(s).trim()) ctx.semester = normalisasiSemester(s);
+          }
+        } catch (_) {}
+        try {
+          const params = new URLSearchParams(window.location.search || "");
+          if (params.get("tingkatan")) ctx.tingkatan = normalisasiTingkatan(params.get("tingkatan"));
+          if (params.get("tp")) ctx.tp = String(params.get("tp")).trim();
+          if (params.get("semester")) ctx.semester = normalisasiSemester(params.get("semester"));
+        } catch (_) {}
+        ctx.tingkatan = normalisasiTingkatan(ctx.tingkatan);
+        ctx.semester = normalisasiSemester(ctx.semester);
+      }
+
+      function bacaDB() {
+        let localDb = { periodes: {}, analisis: {}, logoKop: {} };
+        try {
+          const raw = localStorage.getItem(DB_KEY);
+          if (raw) localDb = JSON.parse(raw) || localDb;
+        } catch (_) {}
+
+        try {
+          if (window.parent && window.parent !== window && window.parent.appDB) {
+            const pDb = window.parent.appDB;
+            return {
+              ...localDb,
+              ...pDb,
+              periodes: { ...(localDb.periodes || {}), ...(pDb.periodes || {}) },
+              analisis: { ...(localDb.analisis || {}), ...(pDb.analisis || {}) },
+              logoKop: { ...(localDb.logoKop || {}), ...(pDb.logoKop || {}) }
+            };
+          }
+        } catch (_) {}
+        return localDb;
+      }
+
+      function simpanDB(db) {
+        try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {}
+        try {
+          if (window.parent && window.parent !== window && window.parent.appDB) {
+            window.parent.appDB = db;
+          }
+        } catch (_) {}
+      }
+
+      function getDaftarKelas(pData, db) {
+        const dariDB = Array.isArray(pData?.kelasOrder) ? pData.kelasOrder.filter(Boolean) : [];
+        if (dariDB.length) return dariDB;
+        const dariConfig = pData?.kelasConfig ? Object.keys(pData.kelasConfig).filter(Boolean) : [];
+        if (dariConfig.length) return dariConfig;
+
+        const prefix = `${ctx.tingkatan}__`;
+        const entries = Object.entries(db?.periodes || {}).filter(([k]) => k.startsWith(prefix));
+        for (const [, p] of entries) {
+          if (Array.isArray(p?.kelasOrder) && p.kelasOrder.filter(Boolean).length) return p.kelasOrder.filter(Boolean);
+          if (p?.kelasConfig && Object.keys(p.kelasConfig).filter(Boolean).length) return Object.keys(p.kelasConfig).filter(Boolean);
+        }
+        return KELAS_FALLBACK[ctx.tingkatan] || [];
+      }
+
+      function getDaftarMapel(pData, kelas, db) {
+        if (!kelas) return [];
+        const dariDB = Array.isArray(pData?.kelasConfig?.[kelas]?.subjects)
+          ? pData.kelasConfig[kelas].subjects.filter(Boolean) : [];
+        if (dariDB.length) return dariDB;
+
+        const prefix = `${ctx.tingkatan}__`;
+        for (const [k, p] of Object.entries(db?.periodes || {})) {
+          if (!k.startsWith(prefix)) continue;
+          const subj = p?.kelasConfig?.[kelas]?.subjects;
+          if (Array.isArray(subj) && subj.filter(Boolean).length) return subj.filter(Boolean);
+        }
+        return [];
+      }
+
+      function syncDropdownJenis(kelasAktif, preferPGESAI = false) {
+        const sel = byId("pilihJenisAnalisis");
+        if (!sel) return;
+
+        const allowPGESAI = bolehPakaiPGESAI(kelasAktif);
+        const options = allowPGESAI
+          ? ["PILIHAN GANDA + ESAI", ...OPSI_SUMATIF]
+          : [...OPSI_SUMATIF];
+
+        const kandidat = String(ctx.jenisAnalisis || sel.value || "").trim().toUpperCase();
+
+        sel.innerHTML = "";
+        options.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v;
+          opt.textContent = v;
+          sel.appendChild(opt);
+        });
+
+        if (preferPGESAI && allowPGESAI) {
+          sel.value = "PILIHAN GANDA + ESAI";
+        } else if (options.includes(kandidat)) {
+          sel.value = kandidat;
+        } else {
+          sel.value = "SUMATIF AKHIR SEMESTER";
+        }
+
+        ctx.jenisAnalisis = sel.value;
+        ctx.modePGESAI = allowPGESAI && sel.value === "PILIHAN GANDA + ESAI";
+
+        byId("fieldJumlahSoalStandar").style.display = ctx.modePGESAI ? "none" : "";
+        byId("fieldJumlahPG").style.display = ctx.modePGESAI ? "" : "none";
+        byId("fieldJumlahEsai").style.display = ctx.modePGESAI ? "" : "none";
+        sinkronkanTampilanCustomDropdown("pilihJenisAnalisis");
+        sinkronkanOrientasiCetak();
+      }
+
+      function buildPGESAIItems(jmlPG, jmlEsai, savedMaxArr = []) {
+        const pgN = Math.max(0, Math.min(50, Number(jmlPG) || 0));
+        const esaiN = Math.max(0, Math.min(20, Number(jmlEsai) || 0));
+        const items = [];
+        for (let i = 1; i <= pgN; i++) {
+          const idx = items.length;
+          const m = savedMaxArr[idx];
+          const valMax = (m === "" || m === undefined || m === null) ? "" : m;
+          items.push({ tipe: "PG", label: `${i}`, maxSkor: valMax });
+        }
+        for (let j = 1; j <= esaiN; j++) {
+          const idx = items.length;
+          const m = savedMaxArr[idx];
+          const valMax = (m === "" || m === undefined || m === null) ? "" : m;
+          items.push({ tipe: "ESAI", label: `E${j}`, maxSkor: valMax });
+        }
+        if (items.length === 0) {
+          items.push({ tipe: "PG", label: "1", maxSkor: "" });
+        }
+        return items;
+      }
+
+      function buatJudulKop() {
+        const sem = normalisasiSemester(ctx.semester);
+        const jenis = String(ctx.jenisAnalisis || "SUMATIF AKHIR SEMESTER").toUpperCase();
+        if (jenis === "PILIHAN GANDA + ESAI" || jenis === "SUMATIF AKHIR SEMESTER") {
+          return `ANALISIS ASESMEN SUMATIF AKHIR SEMESTER ${sem}`;
+        }
+        return `ANALISIS ${jenis} SEMESTER ${sem}`;
+      }
+
+      function muatDariAdmin(options = {}) {
+        const preferPGESAI = Boolean(options?.preferPGESAI);
+        const userPickedJenis = Boolean(options?.userPickedJenis);
+
+        bacaKonteksDariParent();
+        const db = bacaDB();
+        const pData = db?.periodes?.[getPeriodeKey()] || {};
+
+        const logoImg = byId("kopLogo");
+        if (logoImg) {
+          const logo = db?.logoKop || {};
+          if (logo.disabled) {
+            logoImg.style.display = "none";
+          } else {
+            logoImg.style.display = "";
+            const srcTarget = logo.dataUrl || logo.previewUrl || "./logoaser.jpg";
+            logoImg.onerror = function () {
+              if (logoImg.getAttribute("src") !== "./logoaser.jpg") logoImg.src = "./logoaser.jpg";
+              else logoImg.style.display = "none";
+            };
+            if (logoImg.getAttribute("src") !== srcTarget) logoImg.src = srcTarget;
+          }
+        }
+
+        const kelasList = getDaftarKelas(pData, db);
+        const hasRealPeriode = Boolean(
+          (Array.isArray(pData.kelasOrder) && pData.kelasOrder.length) ||
+          (pData.kelasConfig && Object.keys(pData.kelasConfig).length)
+        );
+        ctx.modeSimulasi = !hasRealPeriode && Object.keys(db?.periodes || {}).length === 0;
+
+        const selKelas = byId("pilihKelasAnalisis");
+        const selMapel = byId("pilihMapelAnalisis");
+
+        if (ctx.modeSimulasi) {
+          selKelas.innerHTML = `<option value="">(Belum ada kelas)</option>`;
+          selMapel.innerHTML = `<option value="">(Belum ada mapel)</option>`;
+          ctx.kelas = "";
+          ctx.mapel = "";
+          syncDropdownJenis(ctx.kelas, false);
+          ctx.kkm = 70;
+          ctx.siswaList = [];
+          ctx.jumlahSoal = 10;
+          ctx.bentukSoal = "Essay";
+          ctx.maxPerSoal = Array(ctx.jumlahSoal).fill("");
+          ctx.skorSiswa = {};
+          ctx.siswaList.forEach(s => { ctx.skorSiswa[s] = Array(ctx.jumlahSoal).fill(""); });
+          const kamadSim = getKamadBawaanTingkatan(ctx.tingkatan);
+          ctx.namaKepsek = kamadSim.namaKepsek;
+          ctx.nipKepsek = kamadSim.nipKepsek;
+          ctx.namaGuru = "";
+          ctx.nipGuru = "";
+          ctx.tempatTanggalBulan = "";
+          sinkronkanSemuaCustomDropdown();
+          perbaruiIdentitasKop(db, pData, null);
+          renderTabel();
+          return;
+        }
+
+        const savedChoice = bacaPilihanTersimpan();
+        const matchedKelas = cariCocokDalamDaftar(kelasList, savedChoice.kelas) || cariCocokDalamDaftar(kelasList, ctx.kelas);
+        ctx.kelas = matchedKelas || kelasList[0] || "";
+
+        selKelas.innerHTML = kelasList.map(k => `<option value="${k}">${k}</option>`).join("");
+        selKelas.value = ctx.kelas;
+
+        if (!userPickedJenis && !preferPGESAI && savedChoice.jenisAnalisis) {
+          ctx.jenisAnalisis = savedChoice.jenisAnalisis;
+        }
+        syncDropdownJenis(ctx.kelas, preferPGESAI);
+
+        const mapelList = getDaftarMapel(pData, ctx.kelas, db);
+        const matchedMapel = cariCocokDalamDaftar(mapelList, savedChoice.mapel) || cariCocokDalamDaftar(mapelList, ctx.mapel);
+        ctx.mapel = matchedMapel || mapelList[0] || "";
+
+        selMapel.innerHTML = mapelList.map(m => `<option value="${m}">${m}</option>`).join("");
+        selMapel.value = ctx.mapel;
+        sinkronkanSemuaCustomDropdown();
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
+
+        const cfg = pData.kelasConfig?.[ctx.kelas] || {};
+        ctx.kkm = Number(cfg.kkm ?? 70);
+        ctx.siswaList = Array.isArray(cfg.students) ? [...cfg.students] : [];
+
+        const existing = cariDataAnalisisTersimpan(db);
+        const savedMax = Array.isArray(existing?.maxPerSoal) ? existing.maxPerSoal : [];
+
+        ctx.jumlahPG = existing?.jumlahPG !== undefined ? Math.max(0, Number(existing.jumlahPG) || 0) : 10;
+        ctx.jumlahEsai = existing?.jumlahEsai !== undefined ? Math.max(0, Number(existing.jumlahEsai) || 0) : 5;
+
+        if (ctx.modePGESAI) {
+          if (ctx.jumlahPG + ctx.jumlahEsai <= 0) {
+            ctx.jumlahPG = 10;
+            ctx.jumlahEsai = 5;
+          }
+          ctx.pgesaiItems = buildPGESAIItems(ctx.jumlahPG, ctx.jumlahEsai, savedMax);
+          ctx.jumlahSoal = ctx.pgesaiItems.length;
+          ctx.maxPerSoal = ctx.pgesaiItems.map(it =>
+            (it.maxSkor === "" || it.maxSkor === undefined || it.maxSkor === null) ? "" : Number(it.maxSkor)
+          );
+          ctx.bentukSoal = `PG (${ctx.jumlahPG}) + Esai (${ctx.jumlahEsai})`;
+        } else {
+          ctx.pgesaiItems = [];
+          ctx.jumlahSoal = existing && Number(existing.jumlahSoal) > 0
+            ? Number(existing.jumlahSoal)
+            : (savedMax.length > 0 ? savedMax.length : 10);
+          ctx.bentukSoal = existing && existing.bentukSoal && !String(existing.bentukSoal).includes("PG (")
+            ? existing.bentukSoal
+            : "Essay";
+          ctx.maxPerSoal = Array.from({ length: ctx.jumlahSoal }, (_, i) => {
+            const v = savedMax[i];
+            if (v === "" || v === undefined || v === null) return "";
+            const num = Number(v);
+            return Number.isNaN(num) ? "" : num;
+          });
+        }
+
+        const kamadDefault = getKamadBawaanTingkatan(ctx.tingkatan);
+        const guruShared = cariGuruMapelTersimpan(db);
+
+        ctx.bentukRemedi = existing?.bentukRemedi || "";
+        ctx.namaKepsek = kamadDefault.namaKepsek;
+        ctx.kamadAt = kamadDefault.kamadAt;
+        ctx.nipKepsek = kamadDefault.nipKepsek;
+        ctx.namaGuru = guruShared.namaGuru || bersihkanTeksKosong(existing?.namaGuru) || "";
+        ctx.nipGuru = guruShared.nipGuru || bersihkanTeksKosong(existing?.nipGuru) || "";
+        ctx.tempatTanggalBulan = bersihkanTeksKosong(existing?.tempatTanggalBulan);
+
+        ctx.skorSiswa = {};
+        ctx.siswaList.forEach(nama => {
+          const prev = Array.isArray(existing?.skorSiswa?.[nama]) ? existing.skorSiswa[nama] : [];
+          ctx.skorSiswa[nama] = Array.from({ length: ctx.jumlahSoal }, (_, i) => {
+            return prev[i] === "" || prev[i] === undefined || prev[i] === null ? "" : Number(prev[i]);
+          });
+        });
+
+        byId("inputJumlahSoal").value = ctx.jumlahSoal;
+        byId("inputJumlahPG").value = ctx.jumlahPG;
+        byId("inputJumlahEsai").value = ctx.jumlahEsai;
+
+        perbaruiIdentitasKop(db, pData, existing);
+        renderTabel();
+      }
+
+      function perbaruiIdentitasKop(db, pData, existing = null) {
+        const semNorm = normalisasiSemester(ctx.semester);
+        const semTeks = semNorm === "GENAP" ? "Genap" : "Ganjil";
+        byId("kopJudul").textContent = buatJudulKop();
+        byId("kopMadrasah").textContent = NAMA_MADRASAH[ctx.tingkatan] || NAMA_MADRASAH.MA;
+        byId("kopAlamat").textContent = ALAMAT_MADRASAH[ctx.tingkatan] || ALAMAT_MADRASAH.MA;
+
+        byId("dispMapel").textContent = (ctx.mapel || "-").toUpperCase();
+        byId("dispKelasSemester").textContent = `${ctx.kelas || "-"} / ${semTeks}`;
+        byId("dispTP").textContent = String(ctx.tp || "2026/2027").replace("/", "-");
+        byId("dispJmlSoal").textContent = ctx.jumlahSoal;
+        byId("dispBentukSoal").textContent = ctx.bentukSoal;
+        byId("dispJmlPeserta").textContent = ctx.siswaList.length;
+        byId("dispKKM").textContent = ctx.kkm;
+
+        if (isEditingTtd) return;
+
+        const kamadDefault = getKamadBawaanTingkatan(ctx.tingkatan);
+        const guruShared = cariGuruMapelTersimpan(db);
+        const ttdKelas = pData?.ttdPerKelas?.[ctx.kelas] || {};
+
+        const kepsek = kamadDefault.namaKepsek;
+        ctx.kamadAt = kamadDefault.kamadAt;
+        const nipKepsek = kamadDefault.nipKepsek;
+        const guru = guruShared.namaGuru || bersihkanTeksKosong(existing?.namaGuru) || "";
+        const nipGuru = guruShared.nipGuru || bersihkanTeksKosong(existing?.nipGuru) || "";
+        const tgl = bersihkanTeksKosong(existing?.tempatTanggalBulan) || bersihkanTeksKosong(ttdKelas.tanggalLengkap) || bersihkanTeksKosong(ttdKelas.tanggalBulan) || "";
+
+        if (document.activeElement !== byId("ttdKepsek")) byId("ttdKepsek").value = kepsek;
+        if (document.activeElement !== byId("ttdNipKepsek")) byId("ttdNipKepsek").value = nipKepsek;
+        if (document.activeElement !== byId("ttdGuru")) byId("ttdGuru").value = guru;
+        if (document.activeElement !== byId("ttdNipGuru")) byId("ttdNipGuru").value = nipGuru;
+        if (document.activeElement !== byId("ttdTanggal")) byId("ttdTanggal").value = tgl;
+        sinkronkanMirrorCetak();
+      }
+
+      function sinkronkanTinggiSticky() {
+        const tabel = byId("tabelAnalisis");
+        if (!tabel) return;
+        const rows = tabel.querySelectorAll("thead tr");
+        if (rows[0]) tabel.style.setProperty("--r1-h", `${Math.ceil(rows[0].getBoundingClientRect().height)}px`);
+        if (rows[1]) tabel.style.setProperty("--r2-h", `${Math.ceil(rows[1].getBoundingClientRect().height)}px`);
+        if (rows[2]) tabel.style.setProperty("--r3-h", `${Math.ceil(rows[2].getBoundingClientRect().height)}px`);
+      }
+
+      function renderTabel() {
+        sinkronkanOrientasiCetak();
+        const n = Math.max(1, Number(ctx.jumlahSoal) || 1);
+        while (ctx.maxPerSoal.length < n) ctx.maxPerSoal.push("");
+        ctx.maxPerSoal = ctx.maxPerSoal.slice(0, n);
+
+        ctx.siswaList.forEach(nama => {
+          if (!Array.isArray(ctx.skorSiswa[nama])) ctx.skorSiswa[nama] = [];
+          while (ctx.skorSiswa[nama].length < n) ctx.skorSiswa[nama].push("");
+          ctx.skorSiswa[nama] = ctx.skorSiswa[nama].slice(0, n);
+        });
+
+        byId("dispJmlSoal").textContent = n;
+        byId("dispBentukSoal").textContent = ctx.bentukSoal;
+        byId("dispJmlPeserta").textContent = ctx.siswaList.length;
+
+        const pgIndices = [];
+        const esaiIndices = [];
+        if (ctx.modePGESAI) {
+          ctx.pgesaiItems.forEach((it, idx) => {
+            if (it.tipe === "ESAI") esaiIndices.push(idx);
+            else pgIndices.push(idx);
+          });
+        }
+
+        const extraSummaryCols = ctx.modePGESAI ? 4 : 0;
+        const totalColsAfterNama = n + extraSummaryCols + 5;
+
+        if (ctx.modePGESAI) {
+          const pgN = pgIndices.length;
+          const esaiN = esaiIndices.length;
+          const thNoSoalPG = pgIndices.map(q => `<th class="col-soal">${ctx.pgesaiItems[q].label}</th>`).join("");
+          const thMaxSoalPG = pgIndices.map(q =>
+            `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-max-input" data-max-q="${q}" value="${ctx.maxPerSoal[q]}" placeholder="-" /><span class="print-mirror-text">${ctx.maxPerSoal[q]}</span></td>`
+          ).join("");
+
+          const thNoSoalEsai = esaiIndices.map(q => `<th class="col-soal">${ctx.pgesaiItems[q].label}</th>`).join("");
+          const thMaxSoalEsai = esaiIndices.map(q =>
+            `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-max-input" data-max-q="${q}" value="${ctx.maxPerSoal[q]}" placeholder="-" /><span class="print-mirror-text">${ctx.maxPerSoal[q]}</span></td>`
+          ).join("");
+
+          byId("theadAnalisis").innerHTML = `
+            <tr>
+              <th class="col-no" rowspan="2">NO<br>URUT</th>
+              <th class="col-nama" rowspan="3">NAMA PESERTA DIDIK</th>
+              <th colspan="${pgN + 2}" class="blok-pg-hdr">PILIHAN GANDA (${pgN})</th>
+              <th colspan="${esaiN + 2}" class="blok-esai-hdr">ESAI (${esaiN})</th>
+              <th class="col-num" rowspan="3">NILAI</th>
+              <th colspan="2" rowspan="2">KETUNTASAN<br>BELAJAR</th>
+              <th class="col-num" rowspan="3">NILAI<br>AKHIR</th>
+            </tr>
+            <tr>
+              ${thNoSoalPG}
+              <th class="col-num blok-pg-hdr">JUMLAH<br>SKOR</th>
+              <th class="col-num blok-pg-hdr" rowspan="2">% KETER<br>CAPAIAN</th>
+              ${thNoSoalEsai}
+              <th class="col-num blok-esai-hdr">JUMLAH<br>SKOR</th>
+              <th class="col-num blok-esai-hdr" rowspan="2">% KETER<br>CAPAIAN</th>
+            </tr>
+            <tr>
+              <th class="col-no"></th>
+              ${thMaxSoalPG}
+              <td id="cellTotalSkorIdealPG" class="blok-pg-hdr">0</td>
+              ${thMaxSoalEsai}
+              <td id="cellTotalSkorIdealEsai" class="blok-esai-hdr">0</td>
+              <th class="col-ket">Tuntas</th>
+              <th class="col-ket">Belum</th>
+            </tr>
+          `;
+        } else {
+          let thNoSoal = "";
+          let thMaxSoal = "";
+          for (let q = 0; q < n; q++) {
+            thNoSoal += `<th class="col-soal">${q + 1}</th>`;
+            thMaxSoal += `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-max-input" data-max-q="${q}" value="${ctx.maxPerSoal[q]}" placeholder="-" /><span class="print-mirror-text">${ctx.maxPerSoal[q]}</span></td>`;
+          }
+
+          byId("theadAnalisis").innerHTML = `
+            <tr>
+              <th class="col-no" rowspan="2">NO<br>URUT</th>
+              <th class="col-nama" rowspan="3">NAMA PESERTA DIDIK</th>
+              <th colspan="${n}">NO. SOAL / SKOR MAKSIMUM</th>
+              <th class="col-num" rowspan="2">JUMLAH<br>SKOR</th>
+              <th class="col-num" rowspan="3">% KETER<br>CAPAIAN</th>
+              <th class="col-num" rowspan="3">NILAI</th>
+              <th colspan="2" rowspan="2">KETUNTASAN<br>BELAJAR</th>
+              <th class="col-num" rowspan="3">NILAI<br>AKHIR</th>
+            </tr>
+            <tr>
+              ${thNoSoal}
+            </tr>
+            <tr>
+              <th class="col-no"></th>
+              ${thMaxSoal}
+              <td id="cellTotalSkorIdeal">0</td>
+              <th class="col-ket">Tuntas</th>
+              <th class="col-ket">Belum</th>
+            </tr>
+          `;
+        }
+
+        let bodyHtml = "";
+        ctx.siswaList.forEach((nama, sIdx) => {
+          const enc = encodeURIComponent(nama);
+          if (ctx.modePGESAI) {
+            const tdPG = pgIndices.map(q => {
+              const val = ctx.skorSiswa[nama]?.[q];
+              const disp = val === "" || val === null || val === undefined ? "" : val;
+              return `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-input" data-s="${sIdx}" data-nama="${enc}" data-q="${q}" value="${disp}" /><span class="print-mirror-text">${disp}</span></td>`;
+            }).join("");
+
+            const tdEsai = esaiIndices.map(q => {
+              const val = ctx.skorSiswa[nama]?.[q];
+              const disp = val === "" || val === null || val === undefined ? "" : val;
+              return `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-input" data-s="${sIdx}" data-nama="${enc}" data-q="${q}" value="${disp}" /><span class="print-mirror-text">${disp}</span></td>`;
+            }).join("");
+
+            bodyHtml += `
+              <tr data-row-s="${sIdx}">
+                <td class="col-no">${sIdx + 1}</td>
+                <td class="col-nama">${nama}</td>
+                ${tdPG}
+                <td class="out-pg-jml" style="font-weight:700;">0</td>
+                <td class="out-pg-persen" style="font-weight:700;">0</td>
+                ${tdEsai}
+                <td class="out-esai-jml" style="font-weight:700;">0</td>
+                <td class="out-esai-persen" style="font-weight:700;">0</td>
+                <td class="out-nilai" style="font-weight:800;">0</td>
+                <td class="out-tuntas"></td>
+                <td class="out-belum"></td>
+                <td class="out-nilai-akhir" style="font-weight:800;"></td>
+              </tr>
+            `;
+          } else {
+            let tdSkor = "";
+            for (let q = 0; q < n; q++) {
+              const val = ctx.skorSiswa[nama]?.[q];
+              const disp = val === "" || val === null || val === undefined ? "" : val;
+              tdSkor += `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-input" data-s="${sIdx}" data-nama="${enc}" data-q="${q}" value="${disp}" /><span class="print-mirror-text">${disp}</span></td>`;
+            }
+            bodyHtml += `
+              <tr data-row-s="${sIdx}">
+                <td class="col-no">${sIdx + 1}</td>
+                <td class="col-nama">${nama}</td>
+                ${tdSkor}
+                <td class="out-jml-skor" style="font-weight:700;">0</td>
+                <td class="out-persen">0</td>
+                <td class="out-nilai" style="font-weight:700;">0</td>
+                <td class="out-tuntas"></td>
+                <td class="out-belum"></td>
+                <td class="out-nilai-akhir" style="font-weight:800;"></td>
+              </tr>
+            `;
+          }
+        });
+
+        let tdJml = "", tdRata = "", tdMaxAll = "";
+        let tdPeroleh = "", tdIdeal = "", tdCapai = "", tdGagalP = "", tdGagalS = "";
+        for (let q = 0; q < n; q++) {
+          tdJml += `<td class="rekap-jml-q" data-q="${q}">0</td>`;
+          tdRata += `<td class="rekap-rata-q" data-q="${q}">0</td>`;
+          tdMaxAll += `<td class="rekap-max-q" data-q="${q}">0</td>`;
+          tdPeroleh += `<td class="an-peroleh-q" data-q="${q}">0</td>`;
+          tdIdeal += `<td class="an-ideal-q" data-q="${q}">0</td>`;
+          tdCapai += `<td class="an-capai-q" data-q="${q}">0</td>`;
+          tdGagalP += `<td class="an-gagalp-q" data-q="${q}">0</td>`;
+          tdGagalS += `<td class="an-gagals-q" data-q="${q}">0</td>`;
+        }
+
+        if (ctx.modePGESAI) {
+          const jmlSoalCells = tdJml.split("</td>").filter(Boolean).map(s => s + "</td>");
+          const rataSoalCells = tdRata.split("</td>").filter(Boolean).map(s => s + "</td>");
+          const maxSoalCells = tdMaxAll.split("</td>").filter(Boolean).map(s => s + "</td>");
+          const perolehSoalCells = tdPeroleh.split("</td>").filter(Boolean).map(s => s + "</td>");
+          const idealSoalCells = tdIdeal.split("</td>").filter(Boolean).map(s => s + "</td>");
+          const capaiSoalCells = tdCapai.split("</td>").filter(Boolean).map(s => s + "</td>");
+          const gagalPSoalCells = tdGagalP.split("</td>").filter(Boolean).map(s => s + "</td>");
+          const gagalSSoalCells = tdGagalS.split("</td>").filter(Boolean).map(s => s + "</td>");
+
+          const pgJmlHtml = pgIndices.map(q => jmlSoalCells[q]).join("");
+          const esaiJmlHtml = esaiIndices.map(q => jmlSoalCells[q]).join("");
+          const pgRataHtml = pgIndices.map(q => rataSoalCells[q]).join("");
+          const esaiRataHtml = esaiIndices.map(q => rataSoalCells[q]).join("");
+          const pgMaxHtml = pgIndices.map(q => maxSoalCells[q]).join("");
+          const esaiMaxHtml = esaiIndices.map(q => maxSoalCells[q]).join("");
+          const pgPerolehHtml = pgIndices.map(q => perolehSoalCells[q]).join("");
+          const esaiPerolehHtml = esaiIndices.map(q => perolehSoalCells[q]).join("");
+          const pgIdealHtml = pgIndices.map(q => idealSoalCells[q]).join("");
+          const esaiIdealHtml = esaiIndices.map(q => idealSoalCells[q]).join("");
+          const pgCapaiHtml = pgIndices.map(q => capaiSoalCells[q]).join("");
+          const esaiCapaiHtml = esaiIndices.map(q => capaiSoalCells[q]).join("");
+          const pgGagalPHtml = pgIndices.map(q => gagalPSoalCells[q]).join("");
+          const esaiGagalPHtml = esaiIndices.map(q => gagalPSoalCells[q]).join("");
+          const pgGagalSHtml = pgIndices.map(q => gagalSSoalCells[q]).join("");
+          const esaiGagalSHtml = esaiIndices.map(q => gagalSSoalCells[q]).join("");
+
+          bodyHtml += `
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">JUMLAH</td>
+              ${pgJmlHtml}
+              <td id="rekapPgTotalSkor">0</td>
+              <td id="rekapPgTotalPersen">0</td>
+              ${esaiJmlHtml}
+              <td id="rekapEsaiTotalSkor">0</td>
+              <td id="rekapEsaiTotalPersen">0</td>
+              <td id="rekapTotalNilai">0</td>
+              <td id="rekapJmlTuntas" class="badge-l">0</td>
+              <td id="rekapJmlBelum" class="badge-tl">0</td>
+              <td></td>
+            </tr>
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">RATA-RATA</td>
+              ${pgRataHtml}
+              <td id="rekapPgRataSkor">0</td>
+              <td id="rekapPgRataPersen">0</td>
+              ${esaiRataHtml}
+              <td id="rekapEsaiRataSkor">0</td>
+              <td id="rekapEsaiRataPersen">0</td>
+              <td id="rekapRataNilai">0</td>
+              <td colspan="3"></td>
+            </tr>
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">JUMLAH SKOR MAKSIMUM</td>
+              ${pgMaxHtml}
+              <td id="rekapPgMaxSemua">0</td>
+              <td></td>
+              ${esaiMaxHtml}
+              <td id="rekapEsaiMaxSemua">0</td>
+              <td colspan="5"></td>
+            </tr>
+            <tr class="row-analisis-hdr">
+              <td colspan="${totalColsAfterNama}">HASIL ANALISIS :</td>
+            </tr>
+            <tr class="row-analisis">
+              <td colspan="2" class="sticky-rekap-label" style="background:#ffffff;">JUMLAH SKOR YANG DIPEROLEH</td>
+              ${pgPerolehHtml}
+              <td id="anPgPerolehTotal">0</td>
+              <td></td>
+              ${esaiPerolehHtml}
+              <td id="anEsaiPerolehTotal">0</td>
+              <td></td>
+              <td class="label-left">KETUNTASAN KLASIKAL</td>
+              <td colspan="2" id="outKlasikalPersen" style="font-weight:800;">0%</td>
+              <td id="outKlasikalStatus" style="font-weight:800;">-</td>
+            </tr>
+            <tr class="row-analisis">
+              <td colspan="2" class="sticky-rekap-label" style="background:#ffffff;">JUMLAH SKOR IDEAL</td>
+              ${pgIdealHtml}
+              <td id="anPgIdealTotal">0</td>
+              <td></td>
+              ${esaiIdealHtml}
+              <td id="anEsaiIdealTotal">0</td>
+              <td></td>
+              <td class="label-left">YANG PERLU REMEDI</td>
+              <td colspan="2" id="outRemediPersen" style="font-weight:800;">0%</td>
+              <td>100%</td>
+            </tr>
+            <tr class="row-analisis">
+              <td colspan="2" class="sticky-rekap-label" style="background:#ffffff;">% KETERCAPAIAN</td>
+              ${pgCapaiHtml}
+              <td id="anPgCapaiTotal">0</td>
+              <td></td>
+              ${esaiCapaiHtml}
+              <td id="anEsaiCapaiTotal">0</td>
+              <td colspan="5" rowspan="6" class="box-rekap-kanan">
+                <div><strong>BENTUK REMEDI :</strong></div>
+                <textarea id="inpBentukRemedi" class="remedi-textarea" placeholder="Tuliskan bentuk remedi...">${ctx.bentukRemedi || ""}</textarea>
+                <span class="print-mirror-text">${ctx.bentukRemedi || "-"}</span>
+                <div style="margin-top:6px; font-size:10.5px; color:#334155;">
+                  <div><strong>Soal Belum Tuntas (&lt; KKM):</strong> <span id="listSoalBelum">-</span></div>
+                  <div><strong>Soal Sudah Tuntas (&ge; KKM):</strong> <span id="listSoalTuntas">-</span></div>
+                </div>
+              </td>
+            </tr>
+            <tr class="row-analisis">
+              <td colspan="2" class="sticky-rekap-label" style="background:#ffffff;">% KEGAGALAN</td>
+              ${pgGagalPHtml}
+              <td colspan="2"></td>
+              ${esaiGagalPHtml}
+              <td colspan="2"></td>
+            </tr>
+            <tr class="row-analisis">
+              <td colspan="2" class="sticky-rekap-label" style="background:#ffffff;">SKOR KEGAGALAN</td>
+              ${pgGagalSHtml}
+              <td colspan="2"></td>
+              ${esaiGagalSHtml}
+              <td colspan="2"></td>
+            </tr>
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">JUMLAH PESERTA UJIAN</td>
+              <td colspan="${n + extraSummaryCols}" style="text-align:left; padding-left:10px;" id="outPesertaUjian">0</td>
+            </tr>
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">JUMLAH PESERTA YANG TUNTAS</td>
+              <td colspan="${n + extraSummaryCols}" style="text-align:left; padding-left:10px; color:#065f46;" id="outPesertaTuntas">0</td>
+            </tr>
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">JUMLAH PESERTA YANG TIDAK TUNTAS</td>
+              <td colspan="${n + extraSummaryCols}" style="text-align:left; padding-left:10px; color:#b91c1c;" id="outPesertaTidakTuntas">0</td>
+            </tr>
+          `;
+        } else {
+          bodyHtml += `
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">JUMLAH</td>
+              ${tdJml}
+              <td id="rekapTotalSkor">0</td>
+              <td id="rekapTotalPersen">0</td>
+              <td id="rekapTotalNilai">0</td>
+              <td id="rekapJmlTuntas" class="badge-l">0</td>
+              <td id="rekapJmlBelum" class="badge-tl">0</td>
+              <td></td>
+            </tr>
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">RATA-RATA</td>
+              ${tdRata}
+              <td id="rekapRataSkor">0</td>
+              <td id="rekapRataPersen">0</td>
+              <td id="rekapRataNilai">0</td>
+              <td colspan="3"></td>
+            </tr>
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">JUMLAH SKOR MAKSIMUM</td>
+              ${tdMaxAll}
+              <td id="rekapMaxSemua">0</td>
+              <td colspan="5"></td>
+            </tr>
+            <tr class="row-analisis-hdr">
+              <td colspan="${n + 8}">HASIL ANALISIS :</td>
+            </tr>
+            <tr class="row-analisis">
+              <td colspan="2" class="sticky-rekap-label" style="background:#ffffff;">JUMLAH SKOR YANG DIPEROLEH</td>
+              ${tdPeroleh}
+              <td colspan="3" class="label-left">KETUNTASAN KLASIKAL</td>
+              <td colspan="2" id="outKlasikalPersen" style="font-weight:800;">0%</td>
+              <td id="outKlasikalStatus" style="font-weight:800;">-</td>
+            </tr>
+            <tr class="row-analisis">
+              <td colspan="2" class="sticky-rekap-label" style="background:#ffffff;">JUMLAH SKOR IDEAL</td>
+              ${tdIdeal}
+              <td colspan="3" class="label-left">YANG PERLU REMEDI</td>
+              <td colspan="2" id="outRemediPersen" style="font-weight:800;">0%</td>
+              <td>100%</td>
+            </tr>
+            <tr class="row-analisis">
+              <td colspan="2" class="sticky-rekap-label" style="background:#ffffff;">% KETERCAPAIAN</td>
+              ${tdCapai}
+              <td colspan="6" rowspan="6" class="box-rekap-kanan">
+                <div><strong>BENTUK REMEDI :</strong></div>
+                <textarea id="inpBentukRemedi" class="remedi-textarea" placeholder="Tuliskan bentuk remedi...">${ctx.bentukRemedi || ""}</textarea>
+                <span class="print-mirror-text">${ctx.bentukRemedi || "-"}</span>
+                <div style="margin-top:6px; font-size:10.5px; color:#334155;">
+                  <div><strong>Soal Belum Tuntas (&lt; KKM):</strong> <span id="listSoalBelum">-</span></div>
+                  <div><strong>Soal Sudah Tuntas (&ge; KKM):</strong> <span id="listSoalTuntas">-</span></div>
+                </div>
+              </td>
+            </tr>
+            <tr class="row-analisis">
+              <td colspan="2" class="sticky-rekap-label" style="background:#ffffff;">% KEGAGALAN</td>
+              ${tdGagalP}
+            </tr>
+            <tr class="row-analisis">
+              <td colspan="2" class="sticky-rekap-label" style="background:#ffffff;">SKOR KEGAGALAN</td>
+              ${tdGagalS}
+            </tr>
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">JUMLAH PESERTA UJIAN</td>
+              <td colspan="${n}" style="text-align:left; padding-left:10px;" id="outPesertaUjian">0</td>
+            </tr>
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">JUMLAH PESERTA YANG TUNTAS</td>
+              <td colspan="${n}" style="text-align:left; padding-left:10px; color:#065f46;" id="outPesertaTuntas">0</td>
+            </tr>
+            <tr class="row-rekap">
+              <td colspan="2" class="sticky-rekap-label" style="background:#f8fafc;">JUMLAH PESERTA YANG TIDAK TUNTAS</td>
+              <td colspan="${n}" style="text-align:left; padding-left:10px; color:#b91c1c;" id="outPesertaTidakTuntas">0</td>
+            </tr>
+          `;
+        }
+
+        byId("tbodyAnalisis").innerHTML = bodyHtml;
+        requestAnimationFrame(() => {
+          sinkronkanTinggiSticky();
+          sinkronkanMirrorCetak();
+          kirimTinggiFrameKeParent();
+        });
+        pasangEventTabelDanKeyboard();
+        sinkronkanStatusSkorMaksimum(true);
+        hitungSemuaRumusExcel();
+      }
+
+      function hitungNilaiGabunganPGESAI(persenPG, persenEsai, hasPG, hasEsai) {
+        if (hasPG && hasEsai) return ((persenPG + persenEsai) / 2);
+        if (hasPG) return persenPG;
+        if (hasEsai) return persenEsai;
+        return 0;
+      }
+
+      function hitungSemuaRumusExcel() {
+        const n = ctx.jumlahSoal;
+        const pesertaCount = ctx.siswaList.length;
+        const kkm = Number(ctx.kkm) || 0;
+
+        const sumPerSoal = Array(n).fill(0);
+        let jmlTuntas = 0;
+        let jmlBelum = 0;
+
+        if (ctx.modePGESAI) {
+          const pgIndices = [];
+          const esaiIndices = [];
+          ctx.pgesaiItems.forEach((it, idx) => {
+            if (it.tipe === "ESAI") esaiIndices.push(idx);
+            else pgIndices.push(idx);
+          });
+
+          const idealPG = pgIndices.reduce((acc, q) => acc + (Number(ctx.maxPerSoal[q]) || 0), 0);
+          const idealEsai = esaiIndices.reduce((acc, q) => acc + (Number(ctx.maxPerSoal[q]) || 0), 0);
+          const hasPG = pgIndices.length > 0 && idealPG > 0;
+          const hasEsai = esaiIndices.length > 0 && idealEsai > 0;
+
+          const elIdealPG = byId("cellTotalSkorIdealPG");
+          const elIdealEsai = byId("cellTotalSkorIdealEsai");
+          if (elIdealPG) elIdealPG.textContent = fmt(idealPG);
+          if (elIdealEsai) elIdealEsai.textContent = fmt(idealEsai);
+
+          let totalPGSkor = 0, totalPGPersen = 0, totalEsaiSkor = 0, totalEsaiPersen = 0, totalNilai = 0;
+
+          ctx.siswaList.forEach((nama, sIdx) => {
+            const arr = ctx.skorSiswa[nama] || [];
+            let pgSkor = 0;
+            pgIndices.forEach(q => {
+              const v = arr[q] === "" || arr[q] === null || arr[q] === undefined ? 0 : Number(arr[q]);
+              pgSkor += v;
+              sumPerSoal[q] += v;
+            });
+
+            let esaiSkor = 0;
+            esaiIndices.forEach(q => {
+              const v = arr[q] === "" || arr[q] === null || arr[q] === undefined ? 0 : Number(arr[q]);
+              esaiSkor += v;
+              sumPerSoal[q] += v;
+            });
+
+            const pPG = idealPG > 0 ? (pgSkor / idealPG) * 100 : 0;
+            const pEsai = idealEsai > 0 ? (esaiSkor / idealEsai) * 100 : 0;
+            const nilai = hitungNilaiGabunganPGESAI(pPG, pEsai, hasPG, hasEsai);
+            const isTuntas = (hasPG || hasEsai) && nilai >= kkm;
+
+            if (isTuntas) jmlTuntas++;
+            else jmlBelum++;
+
+            totalPGSkor += pgSkor;
+            totalPGPersen += pPG;
+            totalEsaiSkor += esaiSkor;
+            totalEsaiPersen += pEsai;
+            totalNilai += nilai;
+
+            const tr = document.querySelector(`tr[data-row-s="${sIdx}"]`);
+            if (tr) {
+              tr.querySelector(".out-pg-jml").textContent = fmt(pgSkor);
+              tr.querySelector(".out-pg-persen").textContent = fmt(pPG);
+              tr.querySelector(".out-esai-jml").textContent = fmt(esaiSkor);
+              tr.querySelector(".out-esai-persen").textContent = fmt(pEsai);
+              tr.querySelector(".out-nilai").textContent = fmt(nilai);
+
+              const tdT = tr.querySelector(".out-tuntas");
+              const tdB = tr.querySelector(".out-belum");
+              tdT.textContent = isTuntas ? "L" : "";
+              tdB.textContent = !isTuntas ? "TL" : "";
+              tdT.className = isTuntas ? "out-tuntas badge-l" : "out-tuntas";
+              tdB.className = !isTuntas ? "out-belum badge-tl" : "out-belum";
+              tr.querySelector(".out-nilai-akhir").textContent = isTuntas ? Math.round(nilai) : "";
+            }
+          });
+
+          const soalTuntas = [], soalBelum = [];
+          for (let q = 0; q < n; q++) {
+            const jmlQ = sumPerSoal[q];
+            const rataQ = pesertaCount > 0 ? jmlQ / pesertaCount : 0;
+            const maxIdealQ = (Number(ctx.maxPerSoal[q]) || 0) * pesertaCount;
+            const capaiQ = maxIdealQ > 0 ? (jmlQ * 100) / maxIdealQ : 0;
+            const skorGagalQ = Math.max(0, maxIdealQ - jmlQ);
+            const persenGagalQ = maxIdealQ > 0 ? (skorGagalQ / maxIdealQ) * 100 : 0;
+            const labelNo = ctx.pgesaiItems[q]?.label || String(q + 1);
+
+            document.querySelector(`.rekap-jml-q[data-q="${q}"]`).textContent = fmt(jmlQ);
+            document.querySelector(`.rekap-rata-q[data-q="${q}"]`).textContent = fmt(rataQ);
+            document.querySelector(`.rekap-max-q[data-q="${q}"]`).textContent = fmt(maxIdealQ);
+            document.querySelector(`.an-peroleh-q[data-q="${q}"]`).textContent = fmt(jmlQ);
+            document.querySelector(`.an-ideal-q[data-q="${q}"]`).textContent = fmt(maxIdealQ);
+            document.querySelector(`.an-capai-q[data-q="${q}"]`).textContent = fmt(capaiQ);
+            document.querySelector(`.an-gagalp-q[data-q="${q}"]`).textContent = fmt(persenGagalQ);
+            document.querySelector(`.an-gagals-q[data-q="${q}"]`).textContent = fmt(skorGagalQ);
+
+            if (pesertaCount > 0 && capaiQ >= kkm) soalTuntas.push(labelNo);
+            else soalBelum.push(labelNo);
+          }
+
+          const pgMaxSemua = idealPG * pesertaCount;
+          const esaiMaxSemua = idealEsai * pesertaCount;
+          const pgCapaiKelas = pgMaxSemua > 0 ? (totalPGSkor * 100) / pgMaxSemua : 0;
+          const esaiCapaiKelas = esaiMaxSemua > 0 ? (totalEsaiSkor * 100) / esaiMaxSemua : 0;
+          const nilaiKelas = hitungNilaiGabunganPGESAI(pgCapaiKelas, esaiCapaiKelas, hasPG, hasEsai);
+
+          byId("rekapPgTotalSkor").textContent = fmt(totalPGSkor);
+          byId("rekapPgTotalPersen").textContent = fmt(pgCapaiKelas);
+          byId("rekapEsaiTotalSkor").textContent = fmt(totalEsaiSkor);
+          byId("rekapEsaiTotalPersen").textContent = fmt(esaiCapaiKelas);
+          byId("rekapTotalNilai").textContent = fmt(nilaiKelas);
+          byId("rekapJmlTuntas").textContent = jmlTuntas;
+          byId("rekapJmlBelum").textContent = jmlBelum;
+
+          byId("rekapPgRataSkor").textContent = fmt(pesertaCount > 0 ? totalPGSkor / pesertaCount : 0);
+          byId("rekapPgRataPersen").textContent = fmt(pesertaCount > 0 ? totalPGPersen / pesertaCount : 0);
+          byId("rekapEsaiRataSkor").textContent = fmt(pesertaCount > 0 ? totalEsaiSkor / pesertaCount : 0);
+          byId("rekapEsaiRataPersen").textContent = fmt(pesertaCount > 0 ? totalEsaiPersen / pesertaCount : 0);
+          byId("rekapRataNilai").textContent = fmt(pesertaCount > 0 ? totalNilai / pesertaCount : 0);
+
+          byId("rekapPgMaxSemua").textContent = fmt(pgMaxSemua);
+          byId("rekapEsaiMaxSemua").textContent = fmt(esaiMaxSemua);
+          byId("anPgPerolehTotal").textContent = fmt(totalPGSkor);
+          byId("anEsaiPerolehTotal").textContent = fmt(totalEsaiSkor);
+          byId("anPgIdealTotal").textContent = fmt(pgMaxSemua);
+          byId("anEsaiIdealTotal").textContent = fmt(esaiMaxSemua);
+          byId("anPgCapaiTotal").textContent = fmt(pgCapaiKelas);
+          byId("anEsaiCapaiTotal").textContent = fmt(esaiCapaiKelas);
+
+          const klasikalPersen = pesertaCount > 0 ? (jmlTuntas * 100) / pesertaCount : 0;
+          const remediPersen = pesertaCount > 0 ? (jmlBelum * 100) / pesertaCount : 0;
+          byId("outKlasikalPersen").textContent = `${fmt(klasikalPersen)}%`;
+          byId("outKlasikalStatus").textContent = klasikalPersen >= 75 ? "TUNTAS" : "BELUM";
+          byId("outRemediPersen").textContent = `${fmt(remediPersen)}%`;
+          byId("outPesertaUjian").textContent = pesertaCount;
+          byId("outPesertaTuntas").textContent = jmlTuntas;
+          byId("outPesertaTidakTuntas").textContent = jmlBelum;
+          byId("listSoalBelum").textContent = soalBelum.length ? soalBelum.join(", ") : "-";
+          byId("listSoalTuntas").textContent = soalTuntas.length ? soalTuntas.join(", ") : "-";
+          return;
+        }
+
+        const totalSkorIdeal = ctx.maxPerSoal.reduce((a, b) => a + (Number(b) || 0), 0);
+        byId("cellTotalSkorIdeal").textContent = fmt(totalSkorIdeal);
+
+        let grandTotalSkor = 0, grandTotalPersen = 0;
+        ctx.siswaList.forEach((nama, sIdx) => {
+          const arr = ctx.skorSiswa[nama] || [];
+          let jmlSkor = 0;
+          for (let q = 0; q < n; q++) {
+            const v = arr[q] === "" || arr[q] === null || arr[q] === undefined ? 0 : Number(arr[q]);
+            jmlSkor += v;
+            sumPerSoal[q] += v;
+          }
+
+          const persen = totalSkorIdeal > 0 ? (jmlSkor / totalSkorIdeal) * 100 : 0;
+          const isTuntas = totalSkorIdeal > 0 && persen >= kkm;
+          if (isTuntas) jmlTuntas++;
+          else jmlBelum++;
+
+          grandTotalSkor += jmlSkor;
+          grandTotalPersen += persen;
+
+          const tr = document.querySelector(`tr[data-row-s="${sIdx}"]`);
+          if (tr) {
+            tr.querySelector(".out-jml-skor").textContent = fmt(jmlSkor);
+            tr.querySelector(".out-persen").textContent = fmt(persen);
+            tr.querySelector(".out-nilai").textContent = fmt(persen);
+
+            const tdT = tr.querySelector(".out-tuntas");
+            const tdB = tr.querySelector(".out-belum");
+            tdT.textContent = isTuntas ? "L" : "";
+            tdB.textContent = !isTuntas ? "TL" : "";
+            tdT.className = isTuntas ? "out-tuntas badge-l" : "out-tuntas";
+            tdB.className = !isTuntas ? "out-belum badge-tl" : "out-belum";
+            tr.querySelector(".out-nilai-akhir").textContent = isTuntas ? Math.round(persen) : "";
+          }
+        });
+
+        const soalTuntas = [], soalBelum = [];
+        for (let q = 0; q < n; q++) {
+          const jmlQ = sumPerSoal[q];
+          const rataQ = pesertaCount > 0 ? jmlQ / pesertaCount : 0;
+          const maxIdealQ = (Number(ctx.maxPerSoal[q]) || 0) * pesertaCount;
+          const capaiQ = maxIdealQ > 0 ? (jmlQ * 100) / maxIdealQ : 0;
+          const skorGagalQ = Math.max(0, maxIdealQ - jmlQ);
+          const persenGagalQ = maxIdealQ > 0 ? (skorGagalQ / maxIdealQ) * 100 : 0;
+          const labelNo = String(q + 1);
+
+          document.querySelector(`.rekap-jml-q[data-q="${q}"]`).textContent = fmt(jmlQ);
+          document.querySelector(`.rekap-rata-q[data-q="${q}"]`).textContent = fmt(rataQ);
+          document.querySelector(`.rekap-max-q[data-q="${q}"]`).textContent = fmt(maxIdealQ);
+          document.querySelector(`.an-peroleh-q[data-q="${q}"]`).textContent = fmt(jmlQ);
+          document.querySelector(`.an-ideal-q[data-q="${q}"]`).textContent = fmt(maxIdealQ);
+          document.querySelector(`.an-capai-q[data-q="${q}"]`).textContent = fmt(capaiQ);
+          document.querySelector(`.an-gagalp-q[data-q="${q}"]`).textContent = fmt(persenGagalQ);
+          document.querySelector(`.an-gagals-q[data-q="${q}"]`).textContent = fmt(skorGagalQ);
+
+          if (pesertaCount > 0 && capaiQ >= kkm) soalTuntas.push(labelNo);
+          else soalBelum.push(labelNo);
+        }
+
+        const maxSemua = totalSkorIdeal * pesertaCount;
+        const persenKelas = maxSemua > 0 ? (grandTotalSkor * 100) / maxSemua : 0;
+        const rataSkor = pesertaCount > 0 ? grandTotalSkor / pesertaCount : 0;
+        const rataPersen = pesertaCount > 0 ? grandTotalPersen / pesertaCount : 0;
+
+        byId("rekapTotalSkor").textContent = fmt(grandTotalSkor);
+        byId("rekapTotalPersen").textContent = fmt(persenKelas);
+        byId("rekapTotalNilai").textContent = fmt(persenKelas);
+        byId("rekapJmlTuntas").textContent = jmlTuntas;
+        byId("rekapJmlBelum").textContent = jmlBelum;
+
+        byId("rekapRataSkor").textContent = fmt(rataSkor);
+        byId("rekapRataPersen").textContent = fmt(rataPersen);
+        byId("rekapRataNilai").textContent = fmt(rataPersen);
+        byId("rekapMaxSemua").textContent = fmt(maxSemua);
+
+        const klasikalPersen = pesertaCount > 0 ? (jmlTuntas * 100) / pesertaCount : 0;
+        const remediPersen = pesertaCount > 0 ? (jmlBelum * 100) / pesertaCount : 0;
+        byId("outKlasikalPersen").textContent = `${fmt(klasikalPersen)}%`;
+        byId("outKlasikalStatus").textContent = klasikalPersen >= 75 ? "TUNTAS" : "BELUM";
+        byId("outRemediPersen").textContent = `${fmt(remediPersen)}%`;
+        byId("outPesertaUjian").textContent = pesertaCount;
+        byId("outPesertaTuntas").textContent = jmlTuntas;
+        byId("outPesertaTidakTuntas").textContent = jmlBelum;
+        byId("listSoalBelum").textContent = soalBelum.length ? soalBelum.join(", ") : "-";
+        byId("listSoalTuntas").textContent = soalTuntas.length ? soalTuntas.join(", ") : "-";
+      }
+
+      function pastikanSelTerlihat(el) {
+        const wrap = byId("tableWrap");
+        if (!wrap || !el) return;
+        const wrapRect = wrap.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        const isMobile = window.innerWidth <= 720;
+        const stickyLeftW = (isMobile ? 28 + 132 : 36 + 195) + 6;
+        const stickyTopH = 76;
+
+        if (elRect.left < wrapRect.left + stickyLeftW) {
+          wrap.scrollLeft -= (wrapRect.left + stickyLeftW - elRect.left);
+        } else if (elRect.right > wrapRect.right - 12) {
+          wrap.scrollLeft += (elRect.right - (wrapRect.right - 12));
+        }
+        if (elRect.top < wrapRect.top + stickyTopH) {
+          wrap.scrollTop -= (wrapRect.top + stickyTopH - elRect.top);
+        } else if (elRect.bottom > wrapRect.bottom - 12) {
+          wrap.scrollTop += (elRect.bottom - (wrapRect.bottom - 12));
+        }
+      }
+
+      function pasangEventTabelDanKeyboard() {
+        const tabel = byId("tabelAnalisis");
+        const wrap = byId("tableWrap");
+
+        if (wrap && !wrap.dataset.wheelReady) {
+          wrap.dataset.wheelReady = "1";
+          wrap.addEventListener("wheel", e => {
+            if (e.shiftKey && e.deltaY !== 0) {
+              e.preventDefault();
+              wrap.scrollLeft += e.deltaY;
+            }
+          }, { passive: false });
+        }
+
+        tabel.querySelectorAll(".cell-max-input").forEach(inp => {
+          inp.addEventListener("pointerdown", () => {
+            activeCellEl = inp;
+            isKeyboardOpen = true;
+            sorotSelAktif(inp);
+            sembunyikanNotifDepanKursor();
+          });
+          inp.addEventListener("focus", () => {
+            activeCellEl = inp;
+            isKeyboardOpen = true;
+            sorotSelAktif(inp);
+            sembunyikanNotifDepanKursor();
+            updateMobileArrowBar(inp);
+          });
+          inp.addEventListener("input", e => {
+            activeCellEl = e.target;
+            isKeyboardOpen = true;
+            sorotSelAktif(e.target);
+            const q = Number(e.target.dataset.maxQ);
+            const raw = String(e.target.value ?? "");
+            const cleaned = raw.replace(",", ".").replace(/[^0-9.]/g, "");
+            if (raw !== cleaned) {
+              e.target.value = cleaned;
+            }
+            const parsed = parseAngkaManual(cleaned);
+            ctx.maxPerSoal[q] = parsed === null ? "" : Math.max(0, parsed);
+            if (ctx.modePGESAI && ctx.pgesaiItems[q]) {
+              ctx.pgesaiItems[q].maxSkor = ctx.maxPerSoal[q] === "" ? "" : ctx.maxPerSoal[q];
+            }
+            sinkronkanStatusSkorMaksimum(false);
+            hitungSemuaRumusExcel();
+            sinkronkanMirrorCetak();
+            updateMobileArrowBar(e.target);
+            pertahankanKursorDanKeyboard(e.target);
+            jadwalkanSimpanOtomatis();
+          });
+          inp.addEventListener("blur", () => {
+            sinkronkanMirrorCetak();
+            sinkronkanStatusSkorMaksimum(true);
+            setTimeout(() => {
+              const act = document.activeElement;
+              if (!act || (!act.classList.contains("cell-input") && !act.classList.contains("cell-max-input") && !act.closest("#mobileArrowBar"))) {
+                isKeyboardOpen = false;
+              }
+            }, 150);
+          });
+        });
+
+        tabel.querySelectorAll(".cell-input").forEach(inp => {
+          const cekMax = (e, requireValidFirst = false) => {
+            const q = Number(inp.dataset.q);
+            if (!punyaSkorMaksimumValid(q)) {
+              tampilkanNotifDiDepanKursor(inp, e, PESAN_SKOR_MAX_KOSONG);
+              return !requireValidFirst;
+            }
+            sembunyikanNotifDepanKursor();
+            return true;
+          };
+
+          inp.addEventListener("pointerdown", function (e) {
+            activeCellEl = this;
+            isKeyboardOpen = true;
+            sorotSelAktif(this);
+            cekMax(e, false);
+          });
+          inp.addEventListener("focus", function (e) {
+            activeCellEl = this;
+            isKeyboardOpen = true;
+            sorotSelAktif(this);
+            cekMax(e, false);
+            updateMobileArrowBar(this);
+          });
+          inp.addEventListener("blur", function () {
+            sinkronkanMirrorCetak();
+            setTimeout(() => {
+              const act = document.activeElement;
+              if (!act || (!act.classList.contains("cell-input") && !act.classList.contains("cell-max-input") && !act.closest("#mobileArrowBar"))) {
+                isKeyboardOpen = false;
+              }
+            }, 150);
+          });
+          inp.addEventListener("beforeinput", function (e) {
+            if (e.inputType === "deleteContentBackward" || e.inputType === "deleteContentForward") return;
+            if (!cekMax(e, true)) {
+              e.preventDefault();
+              return;
+            }
+            if (typeof e.data === "string" && e.data.length > 0 && !/^[0-9.,]+$/.test(e.data)) {
+              e.preventDefault();
+            }
+          });
+          inp.addEventListener("keydown", function (e) {
+            if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Tab", "Shift", "Control", "Alt", "Meta", "Escape", "Backspace", "Delete"].includes(e.key)) {
+              return;
+            }
+            if (!cekMax(e, true)) {
+              e.preventDefault();
+              return;
+            }
+            if (e.key.length === 1 && !/^[0-9.,]$/.test(e.key)) {
+              e.preventDefault();
+            }
+          });
+
+          inp.addEventListener("input", function (e) {
+            activeCellEl = this;
+            isKeyboardOpen = true;
+            sorotSelAktif(this);
+            const nama = decodeURIComponent(this.dataset.nama);
+            const q = Number(this.dataset.q);
+            const raw = String(e.target.value ?? "");
+            const cleaned = raw.replace(",", ".").replace(/[^0-9.]/g, "");
+            if (raw !== cleaned) {
+              this.value = cleaned;
+            }
+
+            if (cleaned !== "" && !punyaSkorMaksimumValid(q)) {
+              this.value = "";
+              if (!ctx.skorSiswa[nama]) ctx.skorSiswa[nama] = [];
+              ctx.skorSiswa[nama][q] = "";
+              sinkronkanMirrorCetak();
+              tampilkanNotifDiDepanKursor(this, e, PESAN_SKOR_MAX_KOSONG);
+              pertahankanKursorDanKeyboard(this);
+              return;
+            }
+
+            const maxQ = Number(ctx.maxPerSoal[q]) || 0;
+            const parsed = parseAngkaManual(cleaned);
+            let val = parsed === null ? "" : Math.max(0, parsed);
+            if (val !== "" && val > maxQ) {
+              val = maxQ;
+              this.value = String(maxQ);
+            }
+            if (!ctx.skorSiswa[nama]) ctx.skorSiswa[nama] = [];
+            ctx.skorSiswa[nama][q] = val;
+            hitungSemuaRumusExcel();
+            sinkronkanMirrorCetak();
+            updateMobileArrowBar(this);
+            pertahankanKursorDanKeyboard(this);
+            jadwalkanSimpanOtomatis();
+          });
+        });
+
+        tabel.querySelectorAll(".cell-max-input, .cell-input").forEach(inp => {
+          inp.addEventListener("keydown", function (e) {
+            if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].includes(e.key)) return;
+            e.preventDefault();
+            if (e.key === "ArrowUp") pindahKeArah("up");
+            else if (e.key === "ArrowDown" || e.key === "Enter") pindahKeArah("down");
+            else if (e.key === "ArrowLeft") pindahKeArah("left");
+            else if (e.key === "ArrowRight") pindahKeArah("right");
+          });
+        });
+
+        const remEl = byId("inpBentukRemedi");
+        if (remEl) {
+          remEl.addEventListener("input", e => {
+            ctx.bentukRemedi = e.target.value;
+            sinkronkanMirrorCetak();
+            jadwalkanSimpanOtomatis();
+          });
+        }
+      }
+
+      function simpanAnalisisSekarang(tampilkanNotif = true) {
+        if (window.analisisTerkunci && window.analisisTerkunci()) return;
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
+        const db = bacaDB();
+        if (!db.analisis) db.analisis = {};
+        const key = getAnalisisKey();
+        const legacyKey = `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}`;
+        if (ctx.jenisAnalisis === "SUMATIF 1" && db.analisis[legacyKey]) {
+          delete db.analisis[legacyKey];
+        }
+
+        const kamadDefault = getKamadBawaanTingkatan(ctx.tingkatan);
+        const namaKepsek = bersihkanTeksKosong(byId("ttdKepsek")?.value) || kamadDefault.namaKepsek;
+        const nipKepsek = bersihkanTeksKosong(byId("ttdNipKepsek")?.value) || kamadDefault.nipKepsek;
+        const namaGuru = bersihkanTeksKosong(byId("ttdGuru")?.value);
+        const nipGuru = bersihkanTeksKosong(byId("ttdNipGuru")?.value);
+        const tempatTanggalBulan = bersihkanTeksKosong(byId("ttdTanggal")?.value);
+
+        ctx.namaKepsek = namaKepsek;
+        ctx.nipKepsek = nipKepsek;
+        ctx.namaGuru = namaGuru;
+        ctx.nipGuru = nipGuru;
+        ctx.tempatTanggalBulan = tempatTanggalBulan;
+        simpanGuruMapelSyncCache(namaGuru, nipGuru);
+
+        const payload = {
+          jenisAnalisis: ctx.jenisAnalisis,
+          kamadAt: ctx.kamadAt || "",
+          judul: buatJudulKop(),
+          jumlahPG: Number(ctx.jumlahPG || 0),
+          jumlahEsai: Number(ctx.jumlahEsai || 0),
+          jumlahSoal: ctx.jumlahSoal,
+          bentukSoal: ctx.bentukSoal,
+          maxPerSoal: [...ctx.maxPerSoal],
+          skorSiswa: JSON.parse(JSON.stringify(ctx.skorSiswa)),
+          bentukRemedi: ctx.bentukRemedi,
+          namaKepsek,
+          nipKepsek,
+          namaGuru,
+          nipGuru,
+          tempatTanggalBulan,
+          updatedAt: new Date().toISOString()
+        };
+        db.analisis[key] = payload;
+        sinkronkanGuruKeSemuaJenisMapel(db, namaGuru, nipGuru);
+        simpanDB(db);
+
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({
+              type: "ANALISIS_SAVED",
+              analisisKey: key,
+              analisisData: payload,
+              db: db,
+              replaceExisting: true
+            }, "*");
+          } catch (_) {}
+        }
+
+        if (tampilkanNotif) {
+          const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          setStatus(`✓ Tersimpan (${ctx.jenisAnalisis} • ${jam})`, false);
+          showToast("Data analisis berhasil disimpan!");
+        }
+      }
+
+      function jadwalkanSimpanOtomatis() {
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => simpanAnalisisSekarang(false), 600);
+      }
+
+      function terapkanPerubahanJumlahSoal() {
+        if (ctx.modePGESAI) {
+          ctx.jumlahPG = Math.max(0, Math.min(50, Number(byId("inputJumlahPG").value) || 0));
+          ctx.jumlahEsai = Math.max(0, Math.min(20, Number(byId("inputJumlahEsai").value) || 0));
+          if (ctx.jumlahPG + ctx.jumlahEsai <= 0) ctx.jumlahPG = 1;
+          ctx.pgesaiItems = buildPGESAIItems(ctx.jumlahPG, ctx.jumlahEsai, []);
+          ctx.jumlahSoal = ctx.pgesaiItems.length;
+          ctx.maxPerSoal = ctx.pgesaiItems.map(it => it.maxSkor);
+          ctx.bentukSoal = `PG (${ctx.jumlahPG}) + Esai (${ctx.jumlahEsai})`;
+        } else {
+          ctx.jumlahSoal = Math.max(1, Math.min(50, Number(byId("inputJumlahSoal").value) || 1));
+          ctx.maxPerSoal = Array(ctx.jumlahSoal).fill("");
+        }
+        renderTabel();
+        jadwalkanSimpanOtomatis();
+      }
+
+      /* KONFIRMASI & EKSPOR EXCEL MENIRU TOTAL FORMAT CETAK PDF */
+      function getNamaFileExcel() {
+        const safeKelas = String(ctx.kelas || "Kelas").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const safeMapel = String(ctx.mapel || "Mapel").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const safeJenis = String(ctx.jenisAnalisis || "Analisis").replace(/[^a-zA-Z0-9_-]/g, "_");
+        return `Analisis_${ctx.tingkatan}_${safeKelas}_${safeMapel}_${safeJenis}.xlsx`;
+      }
+
+      function bukaKartuKonfirmasiExcel() {
+        sembunyikanNotifDepanKursor();
+        const modal = byId("excelConfirmModal");
+        if (!modal) return;
+        const namaMadrasah = NAMA_MADRASAH[ctx.tingkatan] || NAMA_MADRASAH.MA;
+        const orientLabel = isLandscapeModeAktif() ? "Landscape" : "Portrait";
+        byId("excelMetaKelas").textContent = `${namaMadrasah} (${ctx.kelas || "-"})`;
+        byId("excelMetaMapel").textContent = (ctx.mapel || "-").toUpperCase();
+        byId("excelMetaJenis").textContent = `${ctx.jenisAnalisis || "SUMATIF AKHIR SEMESTER"} (${orientLabel})`;
+        byId("excelMetaFile").textContent = getNamaFileExcel();
+        modal.classList.add("is-open");
+      }
+
+      function tutupKartuKonfirmasiExcel() {
+        const modal = byId("excelConfirmModal");
+        if (modal) modal.classList.remove("is-open");
+      }
+
+      function picuUnduhanBlob(blob, namaFile) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = namaFile;
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+          link.remove();
+        }, 1500);
+      }
+
+      function formatTeksCellUntukExcel(cell) {
+        if (cell.classList.contains("box-rekap-kanan")) {
+          const remVal = (byId("inpBentukRemedi")?.value || "").trim() || "-";
+          const belumTxt = (byId("listSoalBelum")?.textContent || "-").trim();
+          const tuntasTxt = (byId("listSoalTuntas")?.textContent || "-").trim();
+          return `BENTUK REMEDI :\n${remVal}\nSoal Belum Tuntas (< KKM): ${belumTxt}\nSoal Sudah Tuntas (≥ KKM): ${tuntasTxt}`;
+        }
+
+        const inp = cell.querySelector("input");
+        if (inp) {
+          const rawV = String(inp.value ?? "").trim();
+          if (rawV !== "" && !Number.isNaN(Number(rawV))) {
+            return Math.round(Number(rawV));
+          }
+          return rawV;
+        }
+
+        const clone = cell.cloneNode(true);
+        clone.querySelectorAll(".print-mirror-text").forEach(el => el.remove());
+        clone.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
+        const txt = (clone.textContent || "")
+          .split("\n")
+          .map(line => line.replace(/[ \t]+/g, " ").trim())
+          .filter(Boolean)
+          .join("\n");
+
+        if (txt !== "" && !txt.includes("\n") && !Number.isNaN(Number(txt)) && !cell.classList.contains("col-no")) {
+          return Math.round(Number(txt));
+        }
+        return txt;
+      }
+
+      function ambilGambarLogoUntukExcelJS(workbook) {
+        try {
+          const logoImg = byId("kopLogo");
+          if (!logoImg || logoImg.style.display === "none") return null;
+          const src = String(logoImg.getAttribute("src") || "").trim();
+          if (!src) return null;
+
+          if (src.startsWith("data:image/")) {
+            const extMatch = src.match(/^data:image\/(png|jpeg|jpg);base64,/i);
+            const ext = extMatch ? (extMatch[1].toLowerCase() === "jpg" ? "jpeg" : extMatch[1].toLowerCase()) : "jpeg";
+            const base64Data = src.split(",")[1];
+            if (base64Data) {
+              return workbook.addImage({ base64: base64Data, extension: ext });
+            }
+          }
+
+          if (logoImg.complete && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+            const canvas = document.createElement("canvas");
+            canvas.width = logoImg.naturalWidth;
+            canvas.height = logoImg.naturalHeight;
+            const c2d = canvas.getContext("2d");
+            c2d.drawImage(logoImg, 0, 0);
+            const dataUrl = canvas.toDataURL("image/png");
+            const base64Data = dataUrl.split(",")[1];
+            if (base64Data) {
+              return workbook.addImage({ base64: base64Data, extension: "png" });
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      /* MEMBANGUN STRUKTUR EXCEL PERSIS TAMPILAN CETAK PDF (#sheetAnalisis) */
+      function bangunStrukturDasarCetak() {
+        hitungSemuaRumusExcel();
+        sinkronkanMirrorCetak();
+
+        const sheet = byId("sheetAnalisis");
+        const tabel = byId("tabelAnalisis");
+        if (!sheet || !tabel) return null;
+
+        const isLandscape = isLandscapeModeAktif();
+        const allTrs = Array.from(tabel.querySelectorAll("tr"));
+        const rawGrid = Array.from({ length: allTrs.length }, () => []);
+        const rawMeta = Array.from({ length: allTrs.length }, () => []);
+        const rawMerges = [];
+
+        allTrs.forEach((tr, rIdx) => {
+          let cIdx = 0;
+          const cells = Array.from(tr.children);
+          cells.forEach(cell => {
+            while (rawGrid[rIdx][cIdx] !== undefined) cIdx++;
+
+            const val = formatTeksCellUntukExcel(cell);
+            const rowspan = Math.max(1, Number(cell.getAttribute("rowspan") || 1));
+            const colspan = Math.max(1, Number(cell.getAttribute("colspan") || 1));
+            const isHeader = Boolean(cell.closest("thead"));
+            const isMaxRow = isHeader && tr.parentElement?.tagName === "THEAD" && tr.rowIndex === 2;
+            const isRekapRow = tr.classList.contains("row-rekap");
+            const isAnalisisHdr = tr.classList.contains("row-analisis-hdr");
+            const isAnalisisRow = tr.classList.contains("row-analisis");
+            const isBadgeL = cell.classList.contains("badge-l");
+            const isBadgeTL = cell.classList.contains("badge-tl");
+            const isPgHdr = cell.classList.contains("blok-pg-hdr");
+            const isEsaiHdr = cell.classList.contains("blok-esai-hdr");
+            const isBoxRekap = cell.classList.contains("box-rekap-kanan");
+            const isLeftAlign = cell.classList.contains("col-nama") ||
+              cell.classList.contains("sticky-rekap-label") ||
+              cell.classList.contains("label-left") ||
+              isBoxRekap ||
+              isAnalisisHdr ||
+              String(cell.style?.textAlign || "").toLowerCase() === "left";
+
+            for (let dr = 0; dr < rowspan; dr++) {
+              if (!rawGrid[rIdx + dr]) rawGrid[rIdx + dr] = [];
+              if (!rawMeta[rIdx + dr]) rawMeta[rIdx + dr] = [];
+              for (let dc = 0; dc < colspan; dc++) {
+                rawGrid[rIdx + dr][cIdx + dc] = (dr === 0 && dc === 0) ? val : "";
+                rawMeta[rIdx + dr][cIdx + dc] = {
+                  isHeader,
+                  isMaxRow,
+                  isRekapRow,
+                  isAnalisisHdr,
+                  isAnalisisRow,
+                  isBadgeL,
+                  isBadgeTL,
+                  isPgHdr,
+                  isEsaiHdr,
+                  isBoxRekap,
+                  isLeftAlign
+                };
+              }
+            }
+
+            if (rowspan > 1 || colspan > 1) {
+              rawMerges.push({
+                s: { r: rIdx, c: cIdx },
+                e: { r: rIdx + rowspan - 1, c: cIdx + colspan - 1 },
+                stretchToEnd: isBoxRekap
+              });
+            }
+            cIdx += colspan;
+          });
+        });
+
+        const maxTableCols = Math.max(12, ...rawGrid.map(r => r.length));
+
+        const grid = rawGrid.map((r, rIdx) => {
+          const row = Array.from({ length: maxTableCols }, (_, cIdx) => (r[cIdx] !== undefined ? r[cIdx] : ""));
+          const mRow = rawMeta[rIdx] || [];
+          const hasBox = mRow.some(m => m && m.isBoxRekap);
+          if (hasBox) {
+            const startBox = mRow.findIndex(m => m && m.isBoxRekap);
+            if (startBox >= 0 && maxTableCols - 1 > startBox) {
+              for (let c = startBox + 1; c < maxTableCols; c++) {
+                row[c] = "";
+              }
+            }
+          }
+          return row;
+        });
+
+        const metaGrid = rawMeta.map(mRow => {
+          const arr = Array.from({ length: maxTableCols }, (_, cIdx) => (mRow[cIdx] || {}));
+          const startBox = arr.findIndex(m => m && m.isBoxRekap);
+          if (startBox >= 0) {
+            for (let c = startBox; c < maxTableCols; c++) {
+              arr[c] = { ...arr[startBox] };
+            }
+          }
+          return arr;
+        });
+
+        const tableMerges = rawMerges.map(m => {
+          if (m.stretchToEnd) {
+            return { s: { r: m.s.r, c: m.s.c }, e: { r: m.e.r, c: maxTableCols - 1 } };
+          }
+          return { s: { r: m.s.r, c: m.s.c }, e: { r: m.e.r, c: m.e.c } };
+        });
+
+        const aoa = [];
+        const merges = [];
+        const rowKinds = [];
+
+        /* 1. KOP CETAK */
+        const kopJudulTxt = (byId("kopJudul")?.textContent || buatJudulKop()).trim();
+        const kopMadrasahTxt = (byId("kopMadrasah")?.textContent || "").trim();
+        const kopAlamatTxt = (byId("kopAlamat")?.textContent || "").trim();
+
+        const rowKop1 = Array(maxTableCols).fill("");
+        const rowKop2 = Array(maxTableCols).fill("");
+        const rowKop3 = Array(maxTableCols).fill("");
+        rowKop1[0] = kopJudulTxt;
+        rowKop2[0] = kopMadrasahTxt;
+        rowKop3[0] = kopAlamatTxt;
+        aoa.push(rowKop1, rowKop2, rowKop3, Array(maxTableCols).fill(""));
+        rowKinds.push("kop1", "kop2", "kop3", "blank");
+
+        merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: maxTableCols - 1 } });
+        merges.push({ s: { r: 1, c: 0 }, e: { r: 1, c: maxTableCols - 1 } });
+        merges.push({ s: { r: 2, c: 0 }, e: { r: 2, c: maxTableCols - 1 } });
+
+        /* 2. INFO GRID CETAK */
+        const infoTables = Array.from(sheet.querySelectorAll(".info-grid .info-table"));
+        const leftInfoRows = Array.from(infoTables[0]?.querySelectorAll("tr") || []).map(tr => {
+          const tds = tr.querySelectorAll("td");
+          return {
+            label: (tds[0]?.textContent || "").trim(),
+            val: (tds[2]?.textContent || "").replace(/\s+/g, " ").trim()
+          };
+        });
+        const rightInfoRows = Array.from(infoTables[1]?.querySelectorAll("tr") || []).map(tr => {
+          const tds = tr.querySelectorAll("td");
+          return {
+            label: (tds[0]?.textContent || "").trim(),
+            val: (tds[2]?.textContent || "").replace(/\s+/g, " ").trim()
+          };
+        });
+
+        const rightLabelStart = Math.max(6, maxTableCols - 6);
+        const rightLabelEnd = rightLabelStart + 2;
+        const rightSepCol = rightLabelEnd + 1;
+        const rightValStart = rightSepCol + 1;
+
+        const infoStartRow = aoa.length;
+        for (let i = 0; i < 3; i++) {
+          const row = Array(maxTableCols).fill("");
+          const l = leftInfoRows[i] || { label: "", val: "" };
+          const r = rightInfoRows[i] || { label: "", val: "" };
+          row[0] = l.label;
+          row[2] = l.label ? ":" : "";
+          row[3] = l.val;
+          row[rightLabelStart] = r.label;
+          row[rightSepCol] = r.label ? ":" : "";
+          row[rightValStart] = r.val;
+          aoa.push(row);
+          rowKinds.push("info");
+
+          const rr = infoStartRow + i;
+          merges.push({ s: { r: rr, c: 0 }, e: { r: rr, c: 1 } });
+          if (rightLabelStart - 1 > 3) {
+            merges.push({ s: { r: rr, c: 3 }, e: { r: rr, c: rightLabelStart - 1 } });
+          }
+          if (rightLabelEnd > rightLabelStart) {
+            merges.push({ s: { r: rr, c: rightLabelStart }, e: { r: rr, c: rightLabelEnd } });
+          }
+          if (maxTableCols - 1 > rightValStart) {
+            merges.push({ s: { r: rr, c: rightValStart }, e: { r: rr, c: maxTableCols - 1 } });
+          }
+        }
+        aoa.push(Array(maxTableCols).fill(""));
+        rowKinds.push("blank");
+
+        /* 3. TABEL UTAMA CETAK */
+        const offsetRow = aoa.length;
+        const tableMetaOffset = [];
+        grid.forEach((r, idx) => {
+          aoa.push([...r]);
+          tableMetaOffset.push([...metaGrid[idx]]);
+          rowKinds.push("table");
+        });
+        tableMerges.forEach(m => {
+          merges.push({
+            s: { r: m.s.r + offsetRow, c: m.s.c },
+            e: { r: m.e.r + offsetRow, c: m.e.c }
+          });
+        });
+
+        aoa.push(Array(maxTableCols).fill(""));
+        rowKinds.push("blank");
+
+        /* 4. BLOK TANDA TANGAN CETAK */
+        const ttdBoxes = Array.from(sheet.querySelectorAll(".ttd-grid .ttd-box"));
+        const leftBox = ttdBoxes[0];
+        const rightBox = ttdBoxes[1];
+
+        const leftLines = leftBox
+          ? Array.from(leftBox.children).filter(el => !el.classList.contains("ttd-space")).map(el => {
+              const inp = el.querySelector("input");
+              if (inp) {
+                const prefix = el.classList.contains("ttd-nip-line") ? "NIP : " : "";
+                return prefix + (inp.value || "").trim();
+              }
+              return (el.textContent || "").trim();
+            })
+          : [];
+
+        const rightLines = rightBox
+          ? Array.from(rightBox.children).filter(el => !el.classList.contains("ttd-space")).map(el => {
+              const inp = el.querySelector("input");
+              if (inp) {
+                const prefix = el.classList.contains("ttd-nip-line") ? "NIP : " : "";
+                return prefix + (inp.value || "").trim();
+              }
+              return (el.textContent || "").trim();
+            })
+          : [];
+
+        const ttdStartRow = aoa.length;
+        const leftTtdStart = 1;
+        const leftTtdEnd = Math.min(4, Math.floor(maxTableCols / 2) - 1);
+        const rightTtdStart = Math.max(leftTtdEnd + 2, maxTableCols - 5);
+        const rightTtdEnd = maxTableCols - 1;
+
+        const ttdRowsData = [
+          [leftLines[0] || "Mengetahui,", rightLines[0] || ""],
+          [leftLines[1] || "Kepala Madrasah", rightLines[1] || "Guru Bidang Studi"],
+          ["", ""],
+          ["", ""],
+          [leftLines[2] || "", rightLines[2] || ""],
+          [leftLines[3] || "NIP :", rightLines[3] || "NIP :"]
+        ];
+
+        ttdRowsData.forEach(([lTxt, rTxt], idx) => {
+          const row = Array(maxTableCols).fill("");
+          row[leftTtdStart] = lTxt;
+          row[rightTtdStart] = rTxt;
+          aoa.push(row);
+          rowKinds.push("ttd");
+
+          const rr = ttdStartRow + idx;
+          if (leftTtdEnd > leftTtdStart) {
+            merges.push({ s: { r: rr, c: leftTtdStart }, e: { r: rr, c: leftTtdEnd } });
+          }
+          if (rightTtdEnd > rightTtdStart) {
+            merges.push({ s: { r: rr, c: rightTtdStart }, e: { r: rr, c: rightTtdEnd } });
+          }
+        });
+
+        const uniformDataColW = isLandscape ? 8.2 : 6.8;
+        const colWidths = Array.from({ length: maxTableCols }, (_, cIdx) => {
+          if (cIdx === 0) return isLandscape ? 7.5 : 6.2;
+          if (cIdx === 1) return isLandscape ? 30 : 24;
+          return uniformDataColW;
+        });
+
+        return {
+          isLandscape,
+          aoa,
+          merges,
+          rowKinds,
+          tableMetaOffset,
+          offsetRow,
+          ttdStartRow,
+          leftTtdStart,
+          rightTtdStart,
+          maxTableCols,
+          colWidths
+        };
+      }
+
+      async function eksporDenganExcelJS(pack, namaFile) {
+        const wb = new window.ExcelJS.Workbook();
+        wb.creator = "Sistem Analisis Asesmen";
+        wb.created = new Date();
+
+        const orientasi = pack.isLandscape ? "landscape" : "portrait";
+
+        const ws = wb.addWorksheet("Analisis", {
+          pageSetup: {
+            orientation: orientasi,
+            paperSize: 5,
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 1,
+            margins: { left: 0.2, right: 0.2, top: 0.2, bottom: 0.2, header: 0.1, footer: 0.1 }
+          },
+          views: [{ showGridLines: true }]
+        });
+
+        const thinBorder = {
+          top: { style: "thin", color: { argb: "FF0F172A" } },
+          left: { style: "thin", color: { argb: "FF0F172A" } },
+          bottom: { style: "thin", color: { argb: "FF0F172A" } },
+          right: { style: "thin", color: { argb: "FF0F172A" } }
+        };
+
+        const kopDoubleBottomBorder = {
+          bottom: { style: "double", color: { argb: "FF0F172A" } }
+        };
+
+        const fillHeader = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDCFCE7" } };
+        const fillMax = { type: "pattern", pattern: "solid", fgColor: { argb: "FF22C55E" } };
+        const fillPg = { type: "pattern", pattern: "solid", fgColor: { argb: "FF99F6E4" } };
+        const fillEsai = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFED7AA" } };
+        const fillRekap = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF8FAFC" } };
+        const fillAnalisisHdr = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+        const fillTuntas = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD1FAE5" } };
+        const fillBelum = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEE2E2" } };
+
+        const baseFontSize = pack.isLandscape ? 9.5 : 8.5;
+        const hdrFontSize = pack.isLandscape ? 9 : 8;
+
+        pack.aoa.forEach((rowArr, rIdx) => {
+          const excelRow = ws.addRow(rowArr);
+          const kind = pack.rowKinds[rIdx];
+
+          if (kind === "kop1") {
+            excelRow.height = 23;
+            const c = excelRow.getCell(1);
+            c.font = { name: "Arial", size: pack.isLandscape ? 13 : 11.5, bold: true, color: { argb: "FF0F172A" } };
+            c.alignment = { horizontal: "center", vertical: "middle" };
+          } else if (kind === "kop2") {
+            excelRow.height = 19;
+            const c = excelRow.getCell(1);
+            c.font = { name: "Arial", size: pack.isLandscape ? 11.5 : 10.5, bold: true, color: { argb: "FF0F172A" } };
+            c.alignment = { horizontal: "center", vertical: "middle" };
+          } else if (kind === "kop3") {
+            excelRow.height = 19;
+            const c = excelRow.getCell(1);
+            c.font = { name: "Arial", size: pack.isLandscape ? 9.5 : 8.5, color: { argb: "FF334155" } };
+            c.alignment = { horizontal: "center", vertical: "middle" };
+            for (let cIdx = 0; cIdx < pack.maxTableCols; cIdx++) {
+              excelRow.getCell(cIdx + 1).border = kopDoubleBottomBorder;
+            }
+          } else if (kind === "info") {
+            excelRow.height = 19;
+            for (let cIdx = 0; cIdx < pack.maxTableCols; cIdx++) {
+              const cell = excelRow.getCell(cIdx + 1);
+              const v = rowArr[cIdx];
+              if (v !== "") {
+                cell.font = {
+                  name: "Arial",
+                  size: pack.isLandscape ? 9.5 : 9,
+                  bold: true,
+                  color: { argb: "FF0F172A" }
+                };
+                cell.alignment = {
+                  horizontal: v === ":" ? "center" : "left",
+                  vertical: "middle",
+                  wrapText: false
+                };
+              }
+            }
+          } else if (kind === "table") {
+            const tRowIdx = rIdx - pack.offsetRow;
+            const metaRow = pack.tableMetaOffset[tRowIdx] || [];
+            const isAnyHdr = metaRow.some(m => m.isHeader);
+            const isAnyRekap = metaRow.some(m => m.isRekapRow);
+            const isAnyAnHdr = metaRow.some(m => m.isAnalisisHdr);
+            excelRow.height = isAnyHdr ? 22 : (isAnyAnHdr ? 19 : (isAnyRekap ? 21 : 17));
+
+            for (let cIdx = 0; cIdx < pack.maxTableCols; cIdx++) {
+              const cell = excelRow.getCell(cIdx + 1);
+              const meta = metaRow[cIdx] || {};
+              cell.border = thinBorder;
+
+              if (typeof cell.value === "number") {
+                cell.numFmt = "0";
+              }
+
+              let fontColor = "FF0F172A";
+              let isBold = false;
+              let fillObj = null;
+
+              if (meta.isHeader) {
+                isBold = true;
+                fontColor = meta.isMaxRow ? "FF052E16" : (meta.isPgHdr ? "FF115E59" : (meta.isEsaiHdr ? "FF7C2D12" : "FF064E3B"));
+                fillObj = meta.isMaxRow ? fillMax : (meta.isPgHdr ? fillPg : (meta.isEsaiHdr ? fillEsai : fillHeader));
+              } else if (meta.isAnalisisHdr) {
+                isBold = true;
+                fillObj = fillAnalisisHdr;
+              } else if (meta.isBoxRekap) {
+                isBold = false;
+                fillObj = fillRekap;
+              } else if (meta.isRekapRow) {
+                isBold = true;
+                fillObj = fillRekap;
+              } else if (meta.isBadgeL) {
+                isBold = true;
+                fontColor = "FF065F46";
+                fillObj = fillTuntas;
+              } else if (meta.isBadgeTL) {
+                isBold = true;
+                fontColor = "FFB91C1C";
+                fillObj = fillBelum;
+              } else if (meta.isAnalisisRow) {
+                isBold = true;
+              }
+
+              if (fillObj) cell.fill = fillObj;
+              cell.font = {
+                name: "Arial",
+                size: meta.isHeader ? hdrFontSize : baseFontSize,
+                bold: isBold,
+                color: { argb: fontColor }
+              };
+              cell.alignment = {
+                horizontal: meta.isLeftAlign ? "left" : "center",
+                vertical: meta.isBoxRekap ? "top" : "middle",
+                wrapText: true
+              };
+            }
+          } else if (kind === "ttd") {
+            const tOffset = rIdx - pack.ttdStartRow;
+            excelRow.height = (tOffset === 2 || tOffset === 3) ? 16 : 18;
+            [pack.leftTtdStart, pack.rightTtdStart].forEach(col0 => {
+              const cell = excelRow.getCell(col0 + 1);
+              cell.font = {
+                name: "Arial",
+                size: pack.isLandscape ? 10 : 9,
+                bold: tOffset === 4,
+                color: { argb: "FF0F172A" }
+              };
+              cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
+            });
+          } else {
+            excelRow.height = 8;
+          }
+        });
+
+        pack.merges.forEach(m => {
+          ws.mergeCells(m.s.r + 1, m.s.c + 1, m.e.r + 1, m.e.c + 1);
+        });
+
+        pack.colWidths.forEach((w, idx) => {
+          ws.getColumn(idx + 1).width = w;
+        });
+
+        const logoId = ambilGambarLogoUntukExcelJS(wb);
+        if (logoId !== null) {
+          ws.addImage(logoId, {
+            tl: { col: 0.15, row: 0.15 },
+            ext: { width: 46, height: 46 }
+          });
+        }
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        picuUnduhanBlob(blob, namaFile);
+      }
+
+      function eksporDenganSheetJS(pack, namaFile) {
+        if (typeof XLSX === "undefined") {
+          throw new Error("Library ExcelJS dan SheetJS tidak tersedia.");
+        }
+        const ws = XLSX.utils.aoa_to_sheet(pack.aoa);
+        ws["!merges"] = pack.merges;
+        ws["!cols"] = pack.colWidths.map(w => ({ wch: w }));
+        ws["!pageSetup"] = {
+          orientation: pack.isLandscape ? "landscape" : "portrait",
+          paperSize: 5,
+          fitToWidth: 1,
+          fitToHeight: 1
+        };
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Analisis");
+        const wbOut = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+        const blob = new Blob([wbOut], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        picuUnduhanBlob(blob, namaFile);
+      }
+
+      async function eksporDariTabelPreviewKeSheetJS() {
+        try {
+          const pack = bangunStrukturDasarCetak();
+          if (!pack) return;
+          const namaFile = getNamaFileExcel();
+
+          if (window.ExcelJS && typeof window.ExcelJS.Workbook === "function") {
+            await eksporDenganExcelJS(pack, namaFile);
+          } else {
+            eksporDenganSheetJS(pack, namaFile);
+          }
+
+          const orientLabel = pack.isLandscape ? "Landscape" : "Portrait";
+          setStatus(`✓ Excel (${orientLabel}) diunduh (${namaFile})`, false);
+          showToast(`File Excel (${orientLabel}) berhasil diunduh sesuai format cetak PDF!`);
+        } catch (err) {
+          setStatus("⚠ Gagal mengunduh file Excel", true);
+          showToast(`Gagal download Excel: ${err?.message || "terjadi kesalahan"}`, true);
+        }
+      }
+
+      byId("pilihKelasAnalisis").addEventListener("change", e => {
+        sembunyikanNotifDepanKursor();
+        ctx.kelas = e.target.value;
+        ctx.mapel = "";
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: "", jenisAnalisis: ctx.jenisAnalisis });
+        muatDariAdmin({ preferPGESAI: false, userPickedJenis: false });
+      });
+
+      byId("pilihMapelAnalisis").addEventListener("change", e => {
+        sembunyikanNotifDepanKursor();
+        ctx.mapel = e.target.value;
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
+        muatDariAdmin({ preferPGESAI: false, userPickedJenis: false });
+      });
+
+      byId("pilihJenisAnalisis").addEventListener("change", e => {
+        sembunyikanNotifDepanKursor();
+        ctx.jenisAnalisis = e.target.value;
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
+        muatDariAdmin({
+          preferPGESAI: e.target.value === "PILIHAN GANDA + ESAI",
+          userPickedJenis: true
+        });
+      });
+
+      ["inputJumlahSoal", "inputJumlahPG", "inputJumlahEsai"].forEach(id => {
+        byId(id).addEventListener("change", terapkanPerubahanJumlahSoal);
+      });
+
+      ["ttdKepsek", "ttdNipKepsek", "ttdGuru", "ttdNipGuru", "ttdTanggal"].forEach(id => {
+        const el = byId(id);
+        if (!el) return;
+        el.addEventListener("focus", () => {
+          isEditingTtd = true;
+        });
+        el.addEventListener("input", () => {
+          isEditingTtd = true;
+          sinkronkanMirrorCetak();
+          if (id === "ttdKepsek" || id === "ttdNipKepsek") ctx.kamadAt = new Date().toISOString();
+          if (id === "ttdGuru" || id === "ttdNipGuru") {
+            ctx.namaGuru = bersihkanTeksKosong(byId("ttdGuru")?.value);
+            ctx.nipGuru = bersihkanTeksKosong(byId("ttdNipGuru")?.value);
+            simpanGuruMapelSyncCache(ctx.namaGuru, ctx.nipGuru);
+            jadwalkanSimpanOtomatis();
+          }
+        });
+        el.addEventListener("blur", () => {
+          sinkronkanMirrorCetak();
+          isEditingTtd = false;
+          simpanAnalisisSekarang(false);
+        });
+      });
+
+      byId("btnSimpanAnalisis").addEventListener("click", () => {
+        isEditingTtd = false;
+        sinkronkanMirrorCetak();
+        simpanAnalisisSekarang(true);
+      });
+
+      function jalankanKosongkanSkor() {
+        ctx.siswaList.forEach(nama => {
+          ctx.skorSiswa[nama] = Array(ctx.jumlahSoal).fill("");
+        });
+        renderTabel();
+        jadwalkanSimpanOtomatis();
+        showToast("Semua skor siswa dikosongkan.");
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({
+              type: "ANALISIS_HAPUS_SELESAI",
+              analisisKey: getAnalisisKey(),
+              kelas: ctx.kelas,
+              mapel: ctx.mapel,
+              jenisAnalisis: ctx.jenisAnalisis
+            }, "*");
+          } catch (_) {}
+        }
+      }
+
+      byId("btnHapusNilaiAnalisis").addEventListener("click", () => {
+        const keyTarget = getAnalisisKey();
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({
+              type: "ANALISIS_MINTA_HAPUS",
+              analisisKey: keyTarget,
+              kelas: ctx.kelas,
+              mapel: ctx.mapel,
+              jenisAnalisis: ctx.jenisAnalisis
+            }, "*");
+            return;
+          } catch (_) {}
+        }
+        if (!confirm("Kosongkan semua skor peserta didik?")) return;
+        jalankanKosongkanSkor();
+      });
+
+      byId("btnCetakAnalisis").addEventListener("click", () => {
+        sembunyikanNotifDepanKursor();
+        sinkronkanMirrorCetak();
+        window.print();
+      });
+
+      byId("btnDownloadExcel").addEventListener("click", bukaKartuKonfirmasiExcel);
+
+      byId("btnBatalDownloadExcel").addEventListener("click", () => {
+        tutupKartuKonfirmasiExcel();
+        showToast("Download Excel dibatalkan.", true);
+      });
+
+      byId("btnYaDownloadExcel").addEventListener("click", () => {
+        tutupKartuKonfirmasiExcel();
+        eksporDariTabelPreviewKeSheetJS();
+      });
+
+      byId("excelConfirmModal").addEventListener("click", e => {
+        if (e.target === byId("excelConfirmModal")) {
+          tutupKartuKonfirmasiExcel();
+        }
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && byId("excelConfirmModal")?.classList.contains("is-open")) {
+          tutupKartuKonfirmasiExcel();
+        }
+      });
+
+      window.addEventListener("beforeprint", sinkronkanMirrorCetak);
+
+      byId("btnTutupPopupNotif").addEventListener("click", () => {
+        byId("popupNotifAnalisis").classList.remove("is-show");
+      });
+
+      window.addEventListener("message", event => {
+        const data = event?.data;
+        if (!data || typeof data !== "object") return;
+        if (data.type === "ANALISIS_SYNC") {
+          if (isKeyboardOpen || isEditingTtd) return;
+          if (data.tingkatan) ctx.tingkatan = normalisasiTingkatan(data.tingkatan);
+          if (data.tp) ctx.tp = String(data.tp).trim();
+          if (data.semester) ctx.semester = normalisasiSemester(data.semester);
+
+          if (data.db && typeof data.db === "object") {
+            const cur = bacaDB();
+            simpanDB({
+              ...cur,
+              ...data.db,
+              periodes: { ...(cur.periodes || {}), ...(data.db.periodes || {}) },
+              analisis: { ...(cur.analisis || {}), ...(data.db.analisis || {}) },
+              logoKop: { ...(cur.logoKop || {}), ...(data.db.logoKop || {}) }
+            });
+          }
+
+          const savedChoice = bacaPilihanTersimpan();
+          ctx.kelas = savedChoice.kelas || (data.kelas && String(data.kelas).trim()) || ctx.kelas || "";
+          ctx.mapel = savedChoice.mapel || (data.mapel && String(data.mapel).trim()) || ctx.mapel || "";
+          if (savedChoice.jenisAnalisis) {
+            ctx.jenisAnalisis = savedChoice.jenisAnalisis;
+          }
+
+          muatDariAdmin({ preferPGESAI: Boolean(data.preferPGESAI), userPickedJenis: false });
+        } else if (data.type === "ANALISIS_HAPUS_DIKONFIRMASI") {
+          jalankanKosongkanSkor();
+        } else if (data.type === "ANALISIS_HAPUS_BATAL") {
+          showToast("Penghapusan nilai dibatalkan.", true);
+        }
+      });
+
+      window.addEventListener("storage", e => {
+        if (isKeyboardOpen || isEditingTtd) return;
+        if (e.key === DB_KEY || e.key === PILIHAN_KEY || e.key === LAST_SESSION_KEY || e.key === GURU_LAST_KEY || e.key === GURU_MAPEL_SYNC_KEY) {
+          muatDariAdmin({ preferPGESAI: false, userPickedJenis: false });
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
+      });
+
+      window.addEventListener("beforeunload", () => {
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
+      });
+
+      window.addEventListener("resize", () => {
+        sembunyikanNotifDepanKursor();
+        if (activeCellEl) {
+          updateMobileArrowBar(activeCellEl);
+        }
+        if (!isKeyboardOpen && !isEditingTtd) {
+          requestAnimationFrame(() => {
+            sinkronkanTinggiSticky();
+            kirimTinggiFrameKeParent();
+          });
+        }
+      });
+
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: "ANALISIS_READY" }, "*"); } catch (_) {}
+      }
+
+      muatDariAdmin({ preferPGESAI: false, userPickedJenis: false });
+    })();
+  </script>
+
+  <script>
+    /* Tombol tambah / kurang jumlah soal */
+    ["inputJumlahSoal", "inputJumlahPG", "inputJumlahEsai"].forEach(id => {
+      const input = document.getElementById(id);
+      const kotak = document.createElement("div");
+      kotak.className = "stepper";
+      input.before(kotak);
+      const tombol = (teks, arah, nama) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = teks;
+        b.setAttribute("aria-label", nama);
+        b.addEventListener("click", () => {
+          const lama = input.value;
+          arah > 0 ? input.stepUp() : input.stepDown();
+          if (input.value === lama) return;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        return b;
+      };
+      kotak.append(tombol("−", -1, "Kurangi"), input, tombol("+", 1, "Tambah"));
+    });
+  </script>
+<script>
+  /* Mode input layar penuh (Analisis): berlaku untuk semua kelas, mapel & jenis sumatif */
+  (function () {
+    const $ = id => document.getElementById(id);
+    const KELAS = "iframe-penuh-analisis";
+    let frameEl = null, pDoc = null;
+    try { frameEl = window.frameElement; if (frameEl) pDoc = window.parent.document; } catch (_) { frameEl = null; pDoc = null; }
+    const host = pDoc || document;
+    let aktif = false, masukReal = false, timer = null;
+
+    function gayaParent() {
+      if (!pDoc || pDoc.getElementById("gayaAnalisisPenuh")) return;
+      const st = pDoc.createElement("style");
+      st.id = "gayaAnalisisPenuh";
+      st.textContent = "." + KELAS + "{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;z-index:100000!important;background:#fff!important}body.analisis-penuh{overflow:hidden!important;padding:0!important}.an-sembunyi{display:none!important}.an-induk{transform:none!important;filter:none!important;animation:none!important;contain:none!important;z-index:auto!important}";
+      pDoc.head.appendChild(st);
+    }
+    function judul() {
+      const t = id => ($(id) && $(id).textContent || "").trim();
+      const jenis = $("pilihJenisAnalisis") ? $("pilihJenisAnalisis").value : "";
+      $("fsJudul").textContent = [t("dispKelasSemester"), t("dispMapel"), jenis].filter(x => x && x !== "-").join("  •  ");
+    }
+    function sinkronSimpan() { $("fsSimpan").disabled = $("btnSimpanAnalisis").disabled; }
+    function saatFs() { if (aktif && masukReal && !host.fullscreenElement) keluar(true); }
+    function saatKey(e) { if (e.key === "Escape" && aktif) { e.preventDefault(); keluar(true); } }
+
+    function masuk() {
+      if (aktif) return;
+      aktif = true;
+      judul();
+      document.body.classList.add("fs-input");
+      if (frameEl) {
+        gayaParent();
+        frameEl.classList.add(KELAS);
+        pDoc.body.classList.add("analisis-penuh");
+        pDoc.body.classList.remove("sidebar-open");
+        /* Sembunyikan semua elemen induk di luar bingkai agar tidak menumpuk */
+        for (let n = frameEl; n && n !== pDoc.body; n = n.parentElement) {
+          [...n.parentElement.children].forEach(x => { if (x !== n) x.classList.add("an-sembunyi"); });
+          if (n !== frameEl) n.classList.add("an-induk");
+        }
+      }
+      const el = frameEl || document.documentElement;
+      if (!matchMedia("(pointer: coarse)").matches && el.requestFullscreen && !host.fullscreenElement) {
+        try {
+          masukReal = true;
+          const p = el.requestFullscreen();
+          if (p && p.catch) p.catch(() => { masukReal = false; });
+        } catch (_) { masukReal = false; }
+      }
+      host.addEventListener("fullscreenchange", saatFs);
+      document.addEventListener("keydown", saatKey, true);
+      window.scrollTo(0, 0);
+      sinkronSimpan();
+      timer = setInterval(sinkronSimpan, 500);
+    }
+    function keluar(simpan) {
+      if (!aktif) return;
+      aktif = false;
+      if (simpan) { const b = $("btnSimpanAnalisis"); if (b && !b.disabled) b.click(); }
+      document.body.classList.remove("fs-input");
+      if (frameEl) {
+        frameEl.classList.remove(KELAS); pDoc.body.classList.remove("analisis-penuh");
+        ["an-sembunyi", "an-induk"].forEach(c => pDoc.querySelectorAll("." + c).forEach(x => x.classList.remove(c)));
+      }
+      if (host.fullscreenElement && host.exitFullscreen) { try { host.exitFullscreen().catch(() => {}); } catch (_) {} }
+      masukReal = false;
+      clearInterval(timer);
+      host.removeEventListener("fullscreenchange", saatFs);
+      document.removeEventListener("keydown", saatKey, true);
+    }
+
+    $("btnLayarPenuh").addEventListener("click", masuk);
+    $("fsSimpan").addEventListener("click", () => $("btnSimpanAnalisis").click());
+    $("fsKeluar").addEventListener("click", () => keluar(true));
+    window.addEventListener("pagehide", () => keluar(false));
+  })();
+</script>
+<script src="./kunci-nilai.js"></script>
+</body>
+</html>
