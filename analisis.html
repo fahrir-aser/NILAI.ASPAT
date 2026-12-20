@@ -987,7 +987,10 @@
     }
     .ttd-input-bold {
       font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
+    .ttd-input-bold::placeholder { text-decoration: none; }
     .ttd-input::placeholder {
       color: #94a3b8;
       font-weight: 400;
@@ -1494,7 +1497,7 @@
         <div class="kop-text">
           <h1 id="kopJudul">ANALISIS ASESMEN SUMATIF AKHIR SEMESTER GANJIL</h1>
           <h2 id="kopMadrasah">MA. AS'ADIYAH PATTIRO</h2>
-          <p id="kopAlamat">[ALAMAT LENGKAP MADRASAH AS'ADIYAH PATTIRO]</p>
+          <p id="kopAlamat">Pattiro Desa Labbo Kec. Tompobulu Kab. Bantaeng</p>
         </div>
         <div class="kop-spacer" aria-hidden="true"></div>
       </div>
@@ -1564,7 +1567,7 @@
           <div class="ttd-space"></div>
           <div>
             <input type="text" class="ttd-input ttd-input-bold" id="ttdKepsek" placeholder="Nama Kepala Madrasah" autocomplete="off" spellcheck="false" />
-            <span class="print-mirror-text" id="mirrorTtdKepsek" style="font-weight:700;"></span>
+            <span class="print-mirror-text" id="mirrorTtdKepsek" style="font-weight:700;text-decoration:underline;text-underline-offset:2px;"></span>
           </div>
           <div class="ttd-nip-line">
             <span class="ttd-nip-label">NIP :</span>
@@ -1581,7 +1584,7 @@
           <div class="ttd-space"></div>
           <div>
             <input type="text" class="ttd-input ttd-input-bold" id="ttdGuru" placeholder="Nama Guru Bidang Studi" autocomplete="off" spellcheck="false" />
-            <span class="print-mirror-text" id="mirrorTtdGuru" style="font-weight:700;"></span>
+            <span class="print-mirror-text" id="mirrorTtdGuru" style="font-weight:700;text-decoration:underline;text-underline-offset:2px;"></span>
           </div>
           <div class="ttd-nip-line">
             <span class="ttd-nip-label">NIP :</span>
@@ -1621,20 +1624,12 @@
       };
 
       const ALAMAT_MADRASAH = {
-        MA: "[ALAMAT LENGKAP MADRASAH AS'ADIYAH PATTIRO]",
-        MTs: "[ALAMAT LENGKAP MADRASAH AS'ADIYAH PATTIRO]"
+        MA: "Pattiro Desa Labbo Kec. Tompobulu Kab. Bantaeng",
+        MTs: "Pattiro Desa Labbo Kec. Tompobulu Kab. Bantaeng"
       };
 
-      const KAMAD_MADRASAH = {
-        MA: {
-          namaKepsek: "ANDI ARIFUDDIN NOWA, S.Sos",
-          nipKepsek: ""
-        },
-        MTs: {
-          namaKepsek: "Hj.NAJDIAH. S.Ag, S.Pd.I",
-          nipKepsek: "197106262007102002"
-        }
-      };
+      /* Nama & NIP Kepala Madrasah diatur di menu Pengaturan (per tingkatan), disimpan di sini oleh kamad.js */
+      const KAMAD_KEY = "kamad_pattiro_v1";
 
       const KELAS_FALLBACK = {
         MA: [],
@@ -1737,14 +1732,9 @@
 
       function getKamadBawaanTingkatan(tingkatanVal) {
         const t = normalisasiTingkatan(tingkatanVal || ctx.tingkatan);
-        const cfg = KAMAD_MADRASAH[t] || KAMAD_MADRASAH.MA, bawaan = cfg.namaKepsek;
-        let map = {};
-        try { map = JSON.parse(localStorage.getItem(DB_KEY) || "{}").analisis || {}; } catch (_) {}
-const semua=Object.entries(map||{}).filter(([k,v])=>k.startsWith(t+"__")&&v&&String(v.namaKepsek||"").replace(/[.\-_…\s]/g,""))
-  .map(([,v])=>({n:String(v.namaKepsek).trim(),p:String(v.nipKepsek||"").trim(),at:v.kamadAt||"",u:v.updatedAt||""}));
-semua.sort((a,b)=>b.at.localeCompare(a.at)||(a.n===bawaan)-(b.n===bawaan)||b.u.localeCompare(a.u));
-        const k = semua[0] || { n: cfg.namaKepsek, p: cfg.nipKepsek, at: "" };
-        return { namaKepsek: k.n, nipKepsek: k.p, kamadAt: k.at };
+        let k = {};
+        try { k = (JSON.parse(localStorage.getItem(KAMAD_KEY) || "{}") || {})[t] || {}; } catch (_) {}
+        return { namaKepsek: String(k.nama || "").trim(), nipKepsek: String(k.nip || "").trim(), kamadAt: k.at || "" };
       }
 
       function getMapelSyncKey() {
@@ -3521,8 +3511,8 @@ semua.sort((a,b)=>b.at.localeCompare(a.at)||(a.n===bawaan)-(b.n===bawaan)||b.u.l
         }
 
         const kamadDefault = getKamadBawaanTingkatan(ctx.tingkatan);
-        const namaKepsek = bersihkanTeksKosong(byId("ttdKepsek")?.value) || kamadDefault.namaKepsek;
-        const nipKepsek = bersihkanTeksKosong(byId("ttdNipKepsek")?.value) || kamadDefault.nipKepsek;
+        const namaKepsek = kamadDefault.namaKepsek || bersihkanTeksKosong(byId("ttdKepsek")?.value);
+        const nipKepsek = kamadDefault.nipKepsek || bersihkanTeksKosong(byId("ttdNipKepsek")?.value);
         const namaGuru = bersihkanTeksKosong(byId("ttdGuru")?.value);
         const nipGuru = bersihkanTeksKosong(byId("ttdNipGuru")?.value);
         const tempatTanggalBulan = bersihkanTeksKosong(byId("ttdTanggal")?.value);
@@ -4132,6 +4122,7 @@ semua.sort((a,b)=>b.at.localeCompare(a.at)||(a.n===bawaan)-(b.n===bawaan)||b.u.l
                 name: "Arial",
                 size: pack.isLandscape ? 10 : 9,
                 bold: tOffset === 4,
+                underline: tOffset === 4,
                 color: { argb: "FF0F172A" }
               };
               cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
@@ -4338,6 +4329,16 @@ semua.sort((a,b)=>b.at.localeCompare(a.at)||(a.n===bawaan)-(b.n===bawaan)||b.u.l
 
       byId("btnTutupPopupNotif").addEventListener("click", () => {
         byId("popupNotifAnalisis").classList.remove("is-show");
+      });
+
+      /* Nama Kamad di Pengaturan berubah -> kolom tanda tangan ikut berubah (tanpa muat ulang) */
+      window.addEventListener("storage", e => {
+        if (e.key !== KAMAD_KEY) return;
+        const k = getKamadBawaanTingkatan(ctx.tingkatan);
+        ctx.namaKepsek = k.namaKepsek; ctx.nipKepsek = k.nipKepsek; ctx.kamadAt = k.kamadAt;
+        if (document.activeElement !== byId("ttdKepsek")) byId("ttdKepsek").value = k.namaKepsek;
+        if (document.activeElement !== byId("ttdNipKepsek")) byId("ttdNipKepsek").value = k.nipKepsek;
+        sinkronkanMirrorCetak();
       });
 
       window.addEventListener("message", event => {

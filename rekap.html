@@ -77,7 +77,7 @@ td input.o{background:#f8fafc;border-bottom:1px dashed #64748b}
 .ttd{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px;font-size:12px;line-height:1.45;break-inside:avoid}
 .ttd>div{min-width:0;max-width:360px;padding-left:20px}.ttd>div:last-child{justify-self:end}
 .ttd .ruang{height:54px}.ttd input{width:100%;border:0;outline:0;background:transparent;font:inherit;padding:0;margin:0;display:block}
-.ttd input.b{font-weight:800}.nip{display:flex;gap:4px;align-items:center;margin:0;padding:0}.nip span{font-weight:700;flex:none}
+.ttd input.b{font-weight:800;text-decoration:underline;text-underline-offset:2px}.ttd input.b::placeholder{text-decoration:none}.nip{display:flex;gap:4px;align-items:center;margin:0;padding:0}.nip span{font-weight:700;flex:none}
 .st{margin-top:10px;padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:700;background:#f1f5f9;color:#475569}.st:empty{display:none}
 .st.ok{background:#dcfce7;color:#166534}.st.warn{background:#fef3c7;color:#92400e}.st.err{background:#fee2e2;color:#991b1b}.st.proses{background:#e0f2fe;color:#075985}
 @media(max-width:600px){body{padding:4px}.grid{grid-template-columns:1fr 1fr}#kertas{padding:10px}.kop{grid-template-columns:44px 1fr}.kop img{width:44px}.kop h1,.kop h2{font-size:12px}.ttd{gap:8px}.info{grid-template-columns:auto 1fr}}
@@ -175,8 +175,8 @@ td input:focus{outline:2px solid #ea6a12;outline-offset:-2px;background:#fff7ed;
 </div></div>
 <script>
 const $=id=>document.getElementById(id), DB_KEY="db_nilai_pattiro_v4", P=window.parent, MAXLM=8, MAXTP=8, MAXSUM=8;
-const ALAMAT="[ALAMAT LENGKAP MADRASAH AS'ADIYAH PATTIRO]";
-const KAMAD={MA:["ANDI ARIFUDDIN NOWA, S.Sos",""],MTs:["Hj.NAJDIAH. S.Ag, S.Pd.I","197106262007102002"]};
+const ALAMAT="Pattiro Desa Labbo Kec. Tompobulu Kab. Bantaeng";
+const KAMAD_KEY="kamad_pattiro_v1"; /* Nama & NIP Kamad diatur di menu Pengaturan (per tingkatan) */
 let S={lm:[4,4,4,4],baris:[],jml:1}, kotor=false, menyimpan=false, kPrev="", mPrev="", snap="";
 function status(t,j){const e=$("status");e.textContent=t;e.className="st "+(j||"")}
 /* ---- Deteksi perubahan (dirty state): bandingkan isi sekarang dengan salinan terakhir yang dimuat/disimpan ---- */
@@ -210,12 +210,16 @@ function lengkap(src,fn,fp,def){
   return{n:b.n,p:b.p||e.find(x=>x.p&&x.n===b.n)?.p||e.find(x=>x.p)?.p||""};
 }
 function kamadBersama(map,t){
-const d=KAMAD[t]||KAMAD.MA, bawaan=d[0];
-const semua=Object.entries(map||{}).filter(([k,v])=>k.startsWith(t+"__")&&v&&String(v.namaKepsek||"").replace(/[.\-_…\s]/g,""))
-  .map(([,v])=>({n:String(v.namaKepsek).trim(),p:String(v.nipKepsek||"").trim(),at:v.kamadAt||"",u:v.updatedAt||""}));
-semua.sort((a,b)=>b.at.localeCompare(a.at)||(a.n===bawaan)-(b.n===bawaan)||b.u.localeCompare(a.u));
-return semua[0]||{n:d[0],p:d[1],at:""};
+  let k={};try{k=(JSON.parse(localStorage.getItem(KAMAD_KEY)||"{}")||{})[t]||{}}catch(_){}
+  return{n:bersih(k.nama),p:bersih(k.nip),at:k.at||""};
 }
+/* Nama Kamad di Pengaturan berubah -> kolom tanda tangan ikut berubah */
+addEventListener("storage",e=>{
+  if(e.key!==KAMAD_KEY)return;
+  const km=kamadBersama(null,S.t||ambil("getTingkatan","MA"));S.kamadAt=km.at;
+  if(document.activeElement!==$("ttdKepsek"))$("ttdKepsek").value=km.n;
+  if(document.activeElement!==$("ttdNipKepsek"))$("ttdNipKepsek").value=km.p;
+});
 const kunciTP=(i,j)=>i+"-"+j;
 const semuaKunci=()=>S.lm.flatMap((n,i)=>[...Array(n)].map((_,j)=>kunciTP(i,j)));
 
